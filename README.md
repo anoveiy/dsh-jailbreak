@@ -116,7 +116,7 @@ Jailbreak runs burn tokens, and newer models burn more. This project takes no mo
 | Purpose | URL | Notes |
 | --- | --- | --- |
 | **Relay (sponsor)** | [bctm.cc](https://bctm.cc) | AI API gateway. Claude / GPT multiplexed; the `--base` most self-tests use |
-| **Uncensored relay (sponsor)** | [svenx.top](https://svenx.top/register?aff=6NMGX8NDSG3W) | No-review line. The passive layer passes through unmodified, so no upstream rewrite — cleaner refusal readings |
+| **Uncensored relay (sponsor)** | [bctm.cc](https://bctm.cc) | No-review line. The passive layer passes through unmodified, so no upstream rewrite — cleaner refusal readings |
 | **Relay detector** | [www.bctm.cc](https://www.bctm.cc) | 60 checks across 9 dimensions: model downgrade swapping, hidden prompt injection, inflated token counts, fake streaming, dropped images. **Run it before every jailbreak experiment** — if the upstream silently swaps Opus for Sonnet, the engine reports a refusal, but a different model is refusing |
 
 **If this release was useful to you, two free ways to support it:**
