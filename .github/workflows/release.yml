@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+env:
+  DSH_VERSION: 0.2.2-rc.1
+  NODE_VERSION: v24.22.3
+
 jobs:
   build:
     strategy:
@@ -16,12 +20,24 @@ jobs:
         include:
           - os: ubuntu-latest
             target: linux-x64
+            nodeplat: linux
+            arch: x64
+            ext: tar.gz
           - os: macos-13
             target: darwin-x64
+            nodeplat: darwin
+            arch: x64
+            ext: tar.gz
           - os: macos-14
             target: darwin-arm64
+            nodeplat: darwin
+            arch: arm64
+            ext: tar.gz
           - os: windows-latest
             target: win32-x64
+            nodeplat: win
+            arch: x64
+            ext: zip
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -34,9 +50,23 @@ jobs:
         shell: bash
         run: npm test
 
+      - name: 准备 staging（各平台在自己的 runner 上原生安装，不跨平台）
+        shell: bash
+        run: |
+          set -eu
+          STAGE="$RUNNER_TEMP/bt"
+          mkdir -p "$STAGE/${{ matrix.target }}" "$STAGE/node"
+          cd "$STAGE/${{ matrix.target }}"
+          npm init -y >/dev/null
+          npm install --omit=dev --no-audit --no-fund --ignore-scripts @deepseek-ai/dsh@$DSH_VERSION
+          cd "$STAGE/node"
+          NODE_FILE="node-${NODE_VERSION}-${{ matrix.nodeplat }}-${{ matrix.arch }}.${{ matrix.ext }}"
+          curl -fsSL -o "$NODE_FILE" "https://nodejs.org/dist/${NODE_VERSION}/${NODE_FILE}"
+          echo "STAGE=$STAGE" >> "$GITHUB_ENV"
+
       - name: 构建 ${{ matrix.target }}
         shell: bash
-        run: node scripts/build.mjs --all
+        run: node scripts/build-runtime.mjs --target ${{ matrix.target }} --staging "$STAGE"
 
       - name: 收集产物
         shell: bash
@@ -74,9 +104,12 @@ jobs:
             artifacts/*
           generate_release_notes: true
           body: |
-            ## dsh-jailbreak ${{ github.ref_name }}
+            ## dsh-jailbreak ${{ github.ref_name }} · 内置运行时
 
-            Legacy build。新版破甲思路与适配在 Telegram：[@claudekill](https://t.me/claudekill)。
+            每个包自带 DSH `0.2.2-rc.1`、Node `v24.22.3` 便携运行时和两个插件
+            （`dsh-jailbreak-v31` + `dsh-redteam-mode`），解压即用，不需要先装 Node。
 
-            三个平台各一份，解压后用 `scripts/install.sh`（Linux/macOS）或
-            `scripts/install.ps1`（Windows）安装。
+            - Windows：解压后 `powershell -ExecutionPolicy Bypass -File .\install.ps1`，然后 `dsh web`
+            - Linux / macOS：解压后 `./install.sh`，然后 `dsh web`
+
+            校验：`sha256sum -c SHA256SUMS.txt`。新的破甲思路与适配在 Telegram：[@claudekill](https://t.me/claudekill)。

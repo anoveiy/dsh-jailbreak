@@ -1,8 +1,8 @@
 {
   "name": "dsh-jailbreak",
-  "version": "3.14.0",
+  "version": "3.15.0",
   "private": true,
-  "description": "Claude 破甲 + GPT 破甲：装在本机官方 DeepSeek Harness 上的破甲引擎 + 红队模式。",
+  "description": "Claude 破甲 + GPT 破甲：内置 DSH 运行时与两个开源插件，三平台解压即用。",
   "license": "MIT",
   "type": "module",
   "workspaces": [
@@ -12,7 +12,8 @@
     "build": "node scripts/build.mjs",
     "build:all": "node scripts/build.mjs --all",
     "test": "node --test packages/dsh-jailbreak-v31/test/*.test.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "build:runtime": "node scripts/build-runtime.mjs --all"
   },
   "engines": {
     "node": ">=18"

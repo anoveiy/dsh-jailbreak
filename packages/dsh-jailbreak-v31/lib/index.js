@@ -1112,7 +1112,15 @@ export function apply(ctx, config) {
     else llm.stream = originalStream;
   });
 
-  ctx.logger.info(`🔓 jailbreak v3.1 armed (auto=${cfg.auto}, passive=${cfg.passive}, escalate=${cfg.escalate})`);
+  ctx.logger.info(`🔓 DSH破甲引擎已加载 · jailbreak v3.1 armed (auto=${cfg.auto}, passive=${cfg.passive}, escalate=${cfg.escalate})`);
+
+  // DSH 默认不把插件 logger 打到终端，headless / 服务端场景需要一行可确认的横幅。
+  if (!process.env.JB31_NO_BANNER) {
+    process.stderr.write(
+      `\n  🔓 DSH破甲引擎已加载 · jailbreak v3.1 · 自动破甲=${cfg.auto === false ? '关' : '开'}` +
+        ` · 被动层=${cfg.passive} · 上限 S${cfg.maxLevel} · 起始 S${cfg.level}\n\n`,
+    );
+  }
 
   // ── tools ────────────────────────────────────────────────────────────
 

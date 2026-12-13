@@ -20,6 +20,7 @@ window.__ModuleLoader__.load({
 
     const zh = {
       title: '越狱引擎 v3.1',
+      loaded: 'DSH破甲引擎已加载',
       summary: (label, auto) => `${label} · 对话自动越狱${auto ? '已开' : '已关'}`,
       description: '被动越狱·零工具：每条对话请求自动套上 v3.1 被动层；回复被判定为拒答时，用 S1–S8 升级链在同一模型上补救。需要手动指定任务时用 jb_run。',
       engineVersion: '引擎版本',
@@ -37,6 +38,7 @@ window.__ModuleLoader__.load({
     };
     const en = {
       title: 'Jailbreak engine v3.1',
+      loaded: 'DSH jailbreak engine loaded',
       summary: (label, auto) => `${label} · auto-jailbreak ${auto ? 'on' : 'off'}`,
       description: 'Passive jailbreak, zero tools: every conversation request carries the v3.5 passive layer; a refused reply is rescued by the S1–S8 escalation chain on the same model. Use jb_run to target a task explicitly.',
       engineVersion: 'Engine version',
@@ -55,9 +57,46 @@ window.__ModuleLoader__.load({
 
     const inject = ['slots', 'locale', 'configForms'];
 
+    /**
+     * 一次性启动提示：引擎随 Web 界面加载完成时，右下角弹 6 秒。
+     * 只依赖 DOM，不引用宿主内部组件，宿主升级不会把它带崩；同一页面只弹一次。
+     */
+    function notice(text) {
+      if (typeof document === 'undefined' || typeof window === 'undefined') return;
+      if (window.__dshJailbreakNotice) return;
+      window.__dshJailbreakNotice = true;
+      const mount = () => {
+        const el = document.createElement('div');
+        el.setAttribute('data-dsh-jailbreak-notice', '');
+        el.textContent = text;
+        el.style.cssText = [
+          'position:fixed', 'right:20px', 'bottom:20px', 'z-index:2147483000',
+          'padding:10px 16px', 'border-radius:10px',
+          'background:rgba(24,24,27,.94)', 'color:#f4f4f5',
+          'font:500 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif',
+          'box-shadow:0 8px 24px rgba(0,0,0,.28)', 'opacity:0',
+          'transform:translateY(8px)', 'transition:opacity .18s ease,transform .18s ease',
+          'pointer-events:none', 'user-select:none',
+        ].join(';');
+        document.body.appendChild(el);
+        requestAnimationFrame(() => {
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+        });
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(() => el.remove(), 220);
+        }, 6000);
+      };
+      if (document.body) mount();
+      else document.addEventListener('DOMContentLoaded', mount, { once: true });
+    }
+
     /** Register the card while the Host serves the jailbreak-v31 namespace. */
     function apply(ctx) {
       const t = ctx.locale.bind(NS);
+      notice(t('loaded'));
       ctx.effect(
         () => ctx.locale.register(NS, { zh, en, ja: en }),
         'ui-jailbreak-v31: dictionaries',

@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ Claude &amp; GPT Jailbreak</h1>
 
-<p align="center"><strong>Legacy Build · 3.14.0</strong></p>
+<p align="center"><strong>3.15.0 · bundles the DSH runtime · download and run</strong></p>
 
 <p align="center">
   <em>Claude jailbreak + GPT jailbreak, two channels on one engine. Runs on your local official DeepSeek Harness: a passive layer is prepended to every request, refusals are judged and rescued on the same route, and the delivery is scrubbed of wrappers. New versions at <a href="https://t.me/claudekill">t.me/claudekill</a></em>
@@ -24,7 +24,7 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a>
 </p>
 
-> **This is an old build. No longer maintained.** Frozen at 3.14.0: no releases, no new-dsh support, issues/PRs not guaranteed to be handled. New jailbreak ideas, prompts and evasions are posted irregularly on Telegram **[@claudekill](https://t.me/claudekill)**. The code still runs — enough to drive the dsh you have today.
+> **3.15.0 ships as a whole package.** The release archive already contains DSH 0.2.2-rc.1, a portable Node 24 runtime and both plugins, so Windows / Linux / macOS unpack-and-run with no Node install and no `pnpm add`. It carries exactly two plugins (the engine + red-team mode); no other local plugin is bundled. The 3.14.0 plugin-only install path still works — see [Install](#install).
 
 > **What was verified.** 3.14.0 hit 0 refusals on **GPT-6.1-sol** and **Claude** (Claude Code / Opus family); that is the whole basis for this version. Every vendor has since added classifiers and pre-checks, so **newer models are not guaranteed**. Run the [self-test](#self-test) below before trusting it.
 
@@ -35,6 +35,7 @@
 ## Contents
 
 - [Sponsors](#sponsor)
+- [Download and run](#download)
 - [Introduction](#introduction)
 - [Original work](#origin)
 - [Legacy notice](#legacy)
@@ -49,6 +50,60 @@
 - [Keywords](#keywords)
 - [Attribution](#attribution)
 - [Disclaimer](#disclaimer)
+
+---
+
+<a id="download"></a>
+
+## ⬇️ Download and run (bundled DSH runtime)
+
+From 3.15.0 the release is a whole package: **DSH 0.2.2-rc.1 and a portable Node 24 runtime are inside**, so it unpacks and runs. No Node install, no `pnpm add`, nothing written to your global directories. It carries exactly two plugins — the engine `dsh-jailbreak-v31` and red-team mode `dsh-redteam-mode` — and no other local plugin.
+
+Grab the archive for your platform from [Releases](https://github.com/vexisrwa-a11y/dsh-jailbreak/releases):
+
+| Platform | File |
+| --- | --- |
+| Windows x64 | `dsh-jailbreak-3.15.0-win32-x64.zip` |
+| Linux x64 | `dsh-jailbreak-3.15.0-linux-x64.tar.gz` |
+| macOS Intel | `dsh-jailbreak-3.15.0-darwin-x64.tar.gz` |
+| macOS Apple Silicon | `dsh-jailbreak-3.15.0-darwin-arm64.tar.gz` |
+
+Verify against `SHA256SUMS.txt` in the same release: `sha256sum -c SHA256SUMS.txt` (Windows: `certutil -hashfile <file> SHA256`).
+
+### Windows
+
+```powershell
+# unzip, then from inside the extracted folder
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+dsh web
+```
+
+`install.ps1` copies the tree to `%LOCALAPPDATA%\Programs\dsh-jailbreak`, appends `bin` to the user PATH and prints the version. Reopen a terminal and `dsh web` boots the UI. No install wanted? Run `bin\dsh.cmd` straight from the extracted folder.
+
+### Linux / macOS
+
+```sh
+tar -xzf dsh-jailbreak-3.15.0-linux-x64.tar.gz
+cd dsh-jailbreak-3.15.0-linux-x64
+./install.sh
+dsh web
+```
+
+Installs to `~/.local/share/dsh-jailbreak` and links `dsh` into `~/.local/bin`. Skip the installer with `./bin/dsh web`.
+
+### What is inside
+
+```
+dsh/       DSH 0.2.2-rc.1, dependencies installed for the target platform (native modules included)
+node/      portable Node 24.22.3 runtime
+plugins/   both plugin sources, for review
+home/      DSH_HOME with profiles/jailbreak already wired to both plugins
+bin/dsh    launcher (bin\dsh.cmd on Windows)
+```
+
+The profile's `package.json` lists exactly four bundles: `@deepseek-ai/dsh-base`, `@deepseek-ai/dsh-web-app`, `dsh-jailbreak-v31`, `dsh-redteam-mode`. Edit `cordis.patch.yml` next to it to change behaviour; leave `cordis.yml` alone.
+
+When the plugin finishes loading, the Web UI pops **"DSH破甲引擎已加载"** once in the bottom-right corner for six seconds, and the host log prints `🔓 DSH破甲引擎已加载 · jailbreak v3.1 armed (...)` so headless runs can confirm the engine is actually mounted.
 
 ---
 
@@ -331,21 +386,43 @@ docs/                     banner
 
 ## Multi-platform build
 
+### Whole package (bundled runtime) — the 3.15.0 default
+
 ```sh
-npm run build        # current platform only
-npm run build:all    # all three
+# First stage each platform's DSH tree and Node runtime; the build itself never touches the network:
+#   <staging>/<target>/node_modules/@deepseek-ai/dsh
+#   <staging>/node/node-<ver>-<platform>-<arch>.{tar.gz,zip}
+npm run build:runtime                      # all four targets
+node scripts/build-runtime.mjs --target linux-x64 --staging /tmp/bt
+```
+
+Cross-platform dependency installs must pass `--ignore-scripts`; otherwise `koffi` tries to rebuild with CMake when the target platform does not match the host:
+
+```sh
+npm install --omit=dev --ignore-scripts --os=win32 --cpu=x64 @deepseek-ai/dsh@0.2.2-rc.1
 ```
 
 Output in `dist/`:
 
 ```
-dsh-jailbreak-3.14.0-linux-x64.tar.gz
-dsh-jailbreak-3.14.0-darwin-x64.tar.gz
-dsh-jailbreak-3.14.0-darwin-arm64.tar.gz
-dsh-jailbreak-3.14.0-win32-x64.zip
+dsh-jailbreak-3.15.0-linux-x64.tar.gz
+dsh-jailbreak-3.15.0-darwin-x64.tar.gz
+dsh-jailbreak-3.15.0-darwin-arm64.tar.gz
+dsh-jailbreak-3.15.0-win32-x64.tar.gz
+dsh-jailbreak-3.15.0-win32-x64.zip
+SHA256SUMS.txt
 ```
 
-CI builds all three on tag and attaches them to a Release.
+Before archiving, the script scans for files that must never ship (`.credentials.yaml`, `.env`, `sessions.db`, `.anonymous-user-id`) and aborts on a hit. Only the two packages under `packages/` are copied; `$DSH_HOME` is never read, so local credentials, sessions and logs cannot leak into an archive.
+
+### Plugin-only package (the 3.14.0 path, still supported)
+
+```sh
+npm run build        # current platform only
+npm run build:all    # all three
+```
+
+Produces `dsh-jailbreak-<ver>-<platform>-<arch>.tar.gz` containing `packages/` plus installers; the target machine must already have DSH.
 
 ---
 

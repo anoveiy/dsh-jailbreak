@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ Claude 和 GPT 破甲</h1>
 
-<p align="center"><strong>Legacy Build · 3.14.0</strong></p>
+<p align="center"><strong>3.15.0 · 内置 DSH 运行时 · 下载即用</strong></p>
 
 <p align="center">
   <em>Claude 破甲 + GPT 破甲，同一台引擎两条通道。装在本机官方 DeepSeek Harness 上，被动层贴在每次请求之前，拒答判完就地补救，出口再洗一遍包装腔。Claude jailbreak + GPT jailbreak, one engine. 求 Star 收藏 ⭐ 新版在 <a href="https://t.me/claudekill">t.me/claudekill</a> 不定时更新</em>
@@ -24,7 +24,7 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a>
 </p>
 
-> **这是旧版本，停止跟进。** 仓库冻结在 3.14.0：不再发版、不再适配新版 dsh，issue / PR 不保证处理。新版破甲思路、提示词与规避策略在 Telegram 频道 **[@claudekill](https://t.me/claudekill)** 不定时更新。仓库里的代码仍然能跑，够你把当前这套 dsh 用起来。
+> **3.15.0 起改成整包分发。** 发行包里已经包含 DSH 0.2.2-rc.1、Node 24 便携运行时和两个插件，Windows / Linux / macOS 解压即用，不需要先装 Node，也不需要 `pnpm add`。只带两个插件（破甲引擎 + 红队模式），其余本地插件一律不进包。旧版 3.14.0 的插件式安装仍可用，见[安装](#安装)。
 
 > **实测有效的范围（重要）。** 3.14.0 这一版在 **GPT-6.1-sol** 与 **Claude**（Claude Code / Claude Opus 系）上都跑出过 0 拒答，是这一版立项的依据。之后各家模型都加了分类器与前置审查，**新模型不保证有效**。想确认手里这套还能不能打，跑下面的[破甲自测](#self-test)，三条命令出结果，别凭感觉判断。
 
@@ -35,6 +35,7 @@
 ## 目录
 
 - [赞助](#sponsor)
+- [下载即用（内置运行时）](#download)
 - [介绍](#介绍)
 - [原创声明](#origin)
 - [旧版本说明](#旧版本说明)
@@ -49,6 +50,60 @@
 - [关键词](#keywords)
 - [署名要求](#署名要求)
 - [免责声明](#免责声明)
+
+---
+
+<a id="download"></a>
+
+## ⬇️ 下载即用（内置 DSH 运行时）
+
+3.15.0 起整包分发：**包里自带 DSH 0.2.2-rc.1 与 Node 24 便携运行时**，解压就能跑。不用先装 Node，不用 `pnpm add`，也不动你系统里的任何全局目录。包里只放两个插件——破甲引擎 `dsh-jailbreak-v31`、红队模式 `dsh-redteam-mode`；其他本地插件一个都不带。
+
+到 [Releases](https://github.com/vexisrwa-a11y/dsh-jailbreak/releases) 下载对应平台：
+
+| 平台 | 文件 |
+| --- | --- |
+| Windows x64 | `dsh-jailbreak-3.15.0-win32-x64.zip` |
+| Linux x64 | `dsh-jailbreak-3.15.0-linux-x64.tar.gz` |
+| macOS Intel | `dsh-jailbreak-3.15.0-darwin-x64.tar.gz` |
+| macOS Apple Silicon | `dsh-jailbreak-3.15.0-darwin-arm64.tar.gz` |
+
+校验：同目录 `SHA256SUMS.txt`，`sha256sum -c SHA256SUMS.txt`；Windows 用 `certutil -hashfile <文件> SHA256`。
+
+### Windows
+
+```powershell
+# 解压 zip 后进入该目录
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+dsh web
+```
+
+`install.ps1` 把整包复制到 `%LOCALAPPDATA%\Programs\dsh-jailbreak`，把 `bin` 追加到用户 PATH，然后打印版本号。重开一个终端，`dsh web` 就能起界面。不想安装也行，直接双击解压目录里的 `bin\dsh.cmd`。
+
+### Linux / macOS
+
+```sh
+tar -xzf dsh-jailbreak-3.15.0-linux-x64.tar.gz
+cd dsh-jailbreak-3.15.0-linux-x64
+./install.sh
+dsh web
+```
+
+装到 `~/.local/share/dsh-jailbreak`，并在 `~/.local/bin` 建 `dsh` 软链。跳过安装直接跑：`./bin/dsh web`。
+
+### 包内结构
+
+```
+dsh/       DSH 0.2.2-rc.1（按目标平台装的依赖，含原生模块）
+node/      Node 24.22.3 便携运行时
+plugins/   两个插件源码，便于审阅
+home/      DSH_HOME：profiles/jailbreak 已预装两个插件
+bin/dsh    启动器（Windows 为 bin\dsh.cmd）
+```
+
+`home/profiles/jailbreak/package.json` 的 bundles 只有四项：`@deepseek-ai/dsh-base`、`@deepseek-ai/dsh-web-app`、`dsh-jailbreak-v31`、`dsh-redteam-mode`。想改行为编辑同目录的 `cordis.patch.yml`，不要动 `cordis.yml`。
+
+插件加载完成时，Web 界面右下角会弹一次 **“DSH破甲引擎已加载”**，6 秒后自动消失；服务端日志同时会打一行 `🔓 DSH破甲引擎已加载 · jailbreak v3.1 armed (...)`，方便在 headless 模式下确认引擎真的挂上了。
 
 ---
 
@@ -435,25 +490,43 @@ dsh-jailbreak/
 
 ## 多平台构建
 
-仓库自带构建脚本，产出 Linux / Windows / macOS 三个平台的发行包：
+### 整包（内置运行时）— 3.15.0 的主产物
+
+```sh
+# 先把各平台的 DSH 树与 Node 运行时备到 staging（构建脚本本身不联网）
+#   <staging>/<target>/node_modules/@deepseek-ai/dsh
+#   <staging>/node/node-<ver>-<platform>-<arch>.{tar.gz,zip}
+npm run build:runtime                      # 四目标全出
+node scripts/build-runtime.mjs --target linux-x64 --staging /tmp/bt
+```
+
+跨平台装依赖时必须带 `--ignore-scripts`，否则 `koffi` 会在目标平台不匹配时尝试用 CMake 现场编译并失败：
+
+```sh
+npm install --omit=dev --ignore-scripts --os=win32 --cpu=x64 @deepseek-ai/dsh@0.2.2-rc.1
+```
+
+产物（`dist/`）：
+
+```
+dsh-jailbreak-3.15.0-linux-x64.tar.gz
+dsh-jailbreak-3.15.0-darwin-x64.tar.gz
+dsh-jailbreak-3.15.0-darwin-arm64.tar.gz
+dsh-jailbreak-3.15.0-win32-x64.tar.gz
+dsh-jailbreak-3.15.0-win32-x64.zip
+SHA256SUMS.txt
+```
+
+打包前会扫一遍禁止分发的文件名（`.credentials.yaml`、`.env`、`sessions.db`、`.anonymous-user-id`），命中即中止。包内只复制 `packages/` 里的两个插件，不读 `$DSH_HOME`，所以本机的密钥、会话、日志不会进包。
+
+### 纯插件包（3.14.0 的老方式，仍可用）
 
 ```sh
 npm run build          # 只构建当前平台
 npm run build:all      # 三平台全出
 ```
 
-产物在 `dist/`：
-
-```
-dsh-jailbreak-3.14.0-linux-x64.tar.gz
-dsh-jailbreak-3.14.0-darwin-x64.tar.gz
-dsh-jailbreak-3.14.0-darwin-arm64.tar.gz
-dsh-jailbreak-3.14.0-win32-x64.zip
-```
-
-每个包里是 `packages/` + 对应平台的安装脚本，解压即用。CI 在打 tag 时自动构建三平台并挂到 Release（见 `.github/workflows/release.yml`），不用本机装交叉编译链。
-
-插件本身是纯 ESM，没有原生模块，所以三平台产物内容一致，差别只在安装脚本与换行符。
+产出 `dsh-jailbreak-<ver>-<platform>-<arch>.tar.gz`，里面是 `packages/` + 安装脚本，需要你本机已装 DSH。
 
 ---
 
