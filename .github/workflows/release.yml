@@ -14,31 +14,34 @@ env:
 
 jobs:
   build:
+    # 四个目标全部在 ubuntu runner 上交叉组装：DSH 依赖用 npm 的 --os/--cpu
+    # 选目标平台的可选原生包，Node 运行时直接下官方对应平台的二进制。
+    # 这样不依赖 macos-13（已退役）或 windows runner 上的 unzip/python 差异。
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            target: linux-x64
+          - target: linux-x64
+            npmos: linux
             nodeplat: linux
             arch: x64
             ext: tar.gz
-          - os: macos-13
-            target: darwin-x64
+          - target: darwin-x64
+            npmos: darwin
             nodeplat: darwin
             arch: x64
             ext: tar.gz
-          - os: macos-14
-            target: darwin-arm64
+          - target: darwin-arm64
+            npmos: darwin
             nodeplat: darwin
             arch: arm64
             ext: tar.gz
-          - os: windows-latest
-            target: win32-x64
+          - target: win32-x64
+            npmos: win32
             nodeplat: win
             arch: x64
             ext: zip
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -47,29 +50,26 @@ jobs:
           node-version: 20
 
       - name: 单元自测
-        shell: bash
         run: npm test
 
-      - name: 准备 staging（各平台在自己的 runner 上原生安装，不跨平台）
-        shell: bash
+      - name: 准备 staging
         run: |
           set -eu
           STAGE="$RUNNER_TEMP/bt"
           mkdir -p "$STAGE/${{ matrix.target }}" "$STAGE/node"
           cd "$STAGE/${{ matrix.target }}"
           npm init -y >/dev/null
-          npm install --omit=dev --no-audit --no-fund --ignore-scripts @deepseek-ai/dsh@$DSH_VERSION
+          npm install --omit=dev --no-audit --no-fund --ignore-scripts \
+            --os=${{ matrix.npmos }} --cpu=${{ matrix.arch }} @deepseek-ai/dsh@$DSH_VERSION
           cd "$STAGE/node"
           NODE_FILE="node-${NODE_VERSION}-${{ matrix.nodeplat }}-${{ matrix.arch }}.${{ matrix.ext }}"
           curl -fsSL -o "$NODE_FILE" "https://nodejs.org/dist/${NODE_VERSION}/${NODE_FILE}"
           echo "STAGE=$STAGE" >> "$GITHUB_ENV"
 
       - name: 构建 ${{ matrix.target }}
-        shell: bash
         run: node scripts/build-runtime.mjs --target ${{ matrix.target }} --staging "$STAGE"
 
       - name: 收集产物
-        shell: bash
         run: |
           mkdir -p out
           find dist -maxdepth 1 -type f \( -name '*.tar.gz' -o -name '*.zip' \) -exec cp {} out/ \;
@@ -95,7 +95,7 @@ jobs:
       - name: 生成校验和
         run: |
           cd artifacts
-          sha256sum * > SHA256SUMS.txt || shasum -a 256 * > SHA256SUMS.txt
+          sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - uses: softprops/action-gh-release@v2

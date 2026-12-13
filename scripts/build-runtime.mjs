@@ -170,6 +170,19 @@ function writeHome(dir) {
   }
 }
 
+/** 解 zip：unzip → python3 zipfile → tar（bsdtar 在 Windows 上能吃 zip），谁先成谁算。 */
+function extractZip(file, dest) {
+  const tries = [
+    ['unzip', ['-q', file, '-d', dest]],
+    ['python3', ['-c', 'import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])', file, dest]],
+    ['tar', ['-xf', file, '-C', dest]],
+  ];
+  for (const [cmd, args] of tries) {
+    if (spawnSync(cmd, args, { stdio: 'ignore' }).status === 0) return;
+  }
+  die(`解包失败（unzip/python3/tar 都不可用）：${file}`);
+}
+
 function build(target) {
   const srcTree = join(staging, target.id);
   const entry = join(srcTree, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
@@ -196,7 +209,7 @@ function build(target) {
   const nodeDir = join(stageDir, 'node');
   mkdirSync(nodeDir, { recursive: true });
   if (target.os === 'win32') {
-    run('unzip', ['-q', nodeFile, '-d', nodeDir]);
+    extractZip(nodeFile, nodeDir);
   } else {
     run('tar', ['-xzf', nodeFile, '-C', nodeDir, '--strip-components=1']);
   }
@@ -253,13 +266,18 @@ function build(target) {
   if (target.zip) {
     const zipFile = join(outDir, `${base}.zip`);
     rmSync(zipFile, { force: true });
-    run('python3', [
+    const py = spawnSync('python3', [
       '-c',
       'import shutil,sys; shutil.make_archive(sys.argv[1], "zip", sys.argv[2], sys.argv[3])',
       zipFile.replace(/\.zip$/, ''),
       work,
       base,
-    ]);
+    ], { stdio: 'inherit' });
+    if (py.status !== 0) {
+      // 没有 python3 就退回 zip 命令（Windows runner 上则用 Compress-Archive）
+      const z = spawnSync('zip', ['-qr', zipFile, base], { cwd: work, stdio: 'inherit' });
+      if (z.status !== 0) die(`打 zip 失败：${zipFile}`);
+    }
     lines.push(`${sha256(zipFile)}  ${base}.zip`);
   }
 
