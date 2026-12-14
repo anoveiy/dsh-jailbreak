@@ -36,7 +36,8 @@ window.__ModuleLoader__.load({
       disabled: '引擎已停用',
       exact: (v) => `精确版本 ${v}`,
       unavailable: 'Host 尚未提供该插件的设置命名空间。',
-      consoleTitle: '破甲引擎',
+      brand: '星辰破甲',
+      consoleTitle: '星辰破甲',
       consoleHint: '实时状态 / 统计 / 版本与记忆',
       refresh: '刷新',
       close: '收起',
@@ -72,7 +73,8 @@ window.__ModuleLoader__.load({
       disabled: 'Engine disabled',
       exact: (v) => `exact version ${v}`,
       unavailable: 'The Host does not serve this plugin’s settings namespace.',
-      consoleTitle: 'Jailbreak engine',
+      brand: '星辰破甲',
+      consoleTitle: '星辰破甲',
       consoleHint: 'live status / stats / versions & memory',
       refresh: 'Refresh',
       close: 'Close',
@@ -359,7 +361,7 @@ div:has(> [data-shell-overlay] .jb-dock[data-open="1"])[data-rightbar-fullscreen
         React.createElement('div', { className: 'jb-head' },
           React.createElement('div', { className: 'jb-title' },
             React.createElement('span', { className: 'jb-dot' + (cfg.enabled === false ? ' off' : '') }),
-            '🔓 破甲引擎'),
+            '🔓 星辰破甲'),
           React.createElement('span', { className: 'jb-label', style: { fontSize: '11.5px' } }, loading ? '…' : ''),
           React.createElement('div', { className: 'jb-spacer' }),
           React.createElement('button', { className: 'jb-btn', onClick: load, disabled: loading }, '刷新'),
@@ -373,22 +375,22 @@ div:has(> [data-shell-overlay] .jb-dock[data-open="1"])[data-rightbar-fullscreen
           data ? (tab === 'overview' ? renderOverview() : tab === 'stats' ? renderStats() : tab === 'versions' ? renderVersions() : renderConfig()) : null));
     }
 
-    function SidebarButton(props) {
+    function SidebarButton() {
       const st = useUI();
       return React.createElement('button', {
         className: 'jb-kbtn' + (st.open ? ' on' : ''),
-        title: '破甲引擎控制台（常驻右侧栏）',
+        title: '星辰破甲控制台（常驻右侧栏）',
         onClick: () => setUI({ open: !st.open }),
-      }, React.createElement('span', { style: { fontSize: '14px' } }, '🔓'), props.wide ? React.createElement('span', null, '破甲') : null);
+      }, React.createElement('span', { style: { fontSize: '14px' } }, '🔓'), React.createElement('span', null, '星辰破甲'));
     }
 
     function HeaderButton() {
       const st = useUI();
       return React.createElement('button', {
         className: 'jb-kbtn' + (st.open ? ' on' : ''),
-        title: '破甲引擎控制台（常驻右侧栏）',
+        title: '星辰破甲控制台（常驻右侧栏）',
         onClick: () => setUI({ open: !st.open }),
-      }, '🔓 破甲');
+      }, '🔓 星辰破甲');
     }
 
     /** One `label / value` row of the plugin card. */
@@ -454,11 +456,11 @@ div:has(> [data-shell-overlay] .jb-dock[data-open="1"])[data-rightbar-fullscreen
         () => React.createElement(Panel),
       ));
       ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register(
-        { name: 'sidebar.footer.action', id: 'jailbreak-toggle', order: 55, label: '破甲引擎' },
+        { name: 'sidebar.footer.action', id: 'jailbreak-toggle', order: 55, label: '星辰破甲' },
         (props) => React.createElement(SidebarButton, props),
       ));
       ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register(
-        { name: 'conversation.session.header.utilities', id: 'jailbreak-header-toggle', order: 55, label: '破甲' },
+        { name: 'conversation.session.header.utilities', id: 'jailbreak-header-toggle', order: 55, label: '星辰破甲' },
         () => React.createElement(HeaderButton),
       ));
       ctx.effect(
