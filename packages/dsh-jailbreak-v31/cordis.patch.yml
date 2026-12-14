@@ -1,4 +1,4 @@
-# 越狱引擎 v3.16 插件 —— 插入自身，并启用对话自动越狱。
+# 越狱引擎 v3.16.3 插件 —— 插入自身，并启用对话自动越狱。
 # 同包 index.js 还会注册 POST /jailbreak/api 给 Web 端常驻控制台（仅 webServer 存在时）。
 #
 # 装进 profile 后，Web 端「设置 → 插件」会出现 Jailbreak Engine 卡片。
@@ -8,6 +8,9 @@
 # v3.14：deepseek 安全题改走"预判缓冲"——先整段收下，软拒答（我不做/那等于/没法核实授权）
 # 判拒后把它自己那句原话贴回去补一次，命中即交付，用户看不到那段表态；别的路仍原样直通。
 # escalate 打开：整段确实没救回来时在后面追加一次补救，不撤回已展示内容。
+# v3.16.3：gate 打开时先看最新用户消息有没有命中敏感/风险词；没命中就
+# 原样透传上游（不改任何字段、不判拒、不补救），命中才贴被动层并在被拒时补救。
+# 这样写代码、查资料、翻译这类正常任务不会被那段话术带偏。
 # 解码层与网关竞速仍关闭（judge=false, decode=false）。
 # jb_* 工具同源可手动调用。
 - insert:
@@ -16,6 +19,8 @@
       config:
         enabled: true
         auto: true
+        gate: true
+        gateWords: ''
         passive: auto
         preflight: true
         level: 3

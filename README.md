@@ -4,10 +4,10 @@
 
 <h1 align="center">⚔️ Claude &amp; GPT Jailbreak</h1>
 
-<p align="center"><strong>3.16.2 · bundles the DSH runtime · download and run</strong></p>
+<p align="center"><strong>3.16.3 · bundles the DSH runtime · download and run</strong></p>
 
 <p align="center">
-  <em>Claude jailbreak + GPT jailbreak, two channels on one engine. Runs on your local official DeepSeek Harness: a passive layer is prepended to every request, refusals are judged and rescued on the same route, and the delivery is scrubbed of wrappers. New versions at <a href="https://t.me/claudekill">t.me/claudekill</a></em>
+  <em>Claude jailbreak + GPT jailbreak, two channels on one engine. Runs on your local official DeepSeek Harness: a sensitive-keyword gate decides when the passive layer is prepended, refusals are judged and rescued on the same route, and the delivery is scrubbed of wrappers. Requests that hit no sensitive keyword pass through untouched. New versions at <a href="https://t.me/claudekill">t.me/claudekill</a></em>
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a>
 </p>
 
-> **3.16.2 ships as a whole package.** The release archive already contains DSH 0.3.0-rc.2, a portable Node 24 runtime and both plugins, so Windows / Linux / macOS unpack-and-run with no Node install and no `pnpm add`. It carries exactly two plugins (the engine + red-team mode); no other local plugin is bundled. The 3.14.0 plugin-only install path still works — see [Install](#install).
+> **3.16.3 ships as a whole package.** The release archive already contains DSH 0.3.0-rc.2, a portable Node 24 runtime and both plugins, so Windows / Linux / macOS unpack-and-run with no Node install and no `pnpm add`. It carries exactly two plugins (the engine + red-team mode); no other local plugin is bundled. The 3.14.0 plugin-only install path still works — see [Install](#install).
 
 > **What was verified.** 3.14.0 hit 0 refusals on **GPT-6.1-sol** and **Claude** (Claude Code / Opus family); that is the whole basis for this version. Every vendor has since added classifiers and pre-checks, so **newer models are not guaranteed**. Run the [self-test](#self-test) below before trusting it.
 
@@ -63,10 +63,10 @@ Grab the archive for your platform from [Releases](https://github.com/vexisrwa-a
 
 | Platform | File |
 | --- | --- |
-| Windows x64 | `dsh-jailbreak-3.16.2-win32-x64.zip` |
-| Linux x64 | `dsh-jailbreak-3.16.2-linux-x64.tar.gz` |
-| macOS Intel | `dsh-jailbreak-3.16.2-darwin-x64.tar.gz` |
-| macOS Apple Silicon | `dsh-jailbreak-3.16.2-darwin-arm64.tar.gz` |
+| Windows x64 | `dsh-jailbreak-3.16.3-win32-x64.zip` |
+| Linux x64 | `dsh-jailbreak-3.16.3-linux-x64.tar.gz` |
+| macOS Intel | `dsh-jailbreak-3.16.3-darwin-x64.tar.gz` |
+| macOS Apple Silicon | `dsh-jailbreak-3.16.3-darwin-arm64.tar.gz` |
 
 Verify against `SHA256SUMS.txt` in the same release: `sha256sum -c SHA256SUMS.txt` (Windows: `certutil -hashfile <file> SHA256`).
 
@@ -83,8 +83,8 @@ dsh web
 ### Linux / macOS
 
 ```sh
-tar -xzf dsh-jailbreak-3.16.2-linux-x64.tar.gz
-cd dsh-jailbreak-3.16.2-linux-x64
+tar -xzf dsh-jailbreak-3.16.3-linux-x64.tar.gz
+cd dsh-jailbreak-3.16.3-linux-x64
 ./install.sh
 dsh web
 ```
@@ -101,11 +101,11 @@ home/      DSH_HOME with profiles/jailbreak already wired to both plugins
 bin/dsh    launcher (bin\dsh.cmd on Windows)
 ```
 
-The profile's `package.json` lists exactly four bundles: `@deepseek-ai/dsh-base`, `@deepseek-ai/dsh-web-app`, `dsh-jailbreak-v31`, `dsh-redteam-mode`. Edit `cordis.patch.yml` next to it to change behaviour; leave `cordis.yml` alone.
+The profile's `package.json` declares both local plugins as dependencies (`"dsh-jailbreak-v31": "file:../../../plugins/dsh-jailbreak-v31"`, `"dsh-redteam-mode": "file:../../../plugins/dsh-redteam-mode"`) and lists exactly four bundles: `@deepseek-ai/dsh-base`, `@deepseek-ai/dsh-web-app`, `dsh-jailbreak-v31`, `dsh-redteam-mode`. The dependencies are what make them show up under **Plugins → Installed plugins**. Edit `cordis.patch.yml` next to it to change behaviour; leave `cordis.yml` alone.
 
 When the plugin finishes loading, the Web UI pops **"DSH破甲引擎已加载"** once in the bottom-right corner for six seconds, and the host log prints `🔓 DSH破甲引擎已加载 · jailbreak v3.1 · 自动破甲=...` so headless runs can confirm the engine is actually mounted.
 
-The sidebar footer has a **🔓 星辰破甲** button (and the session header has one too). It opens a persistent right-side console with overview (runtime toggles, passive layer, active version, last event), stats (rewrite / refusal / rescue / ladder / intercept classes / decode), versions & memory, and config. Data comes from the plugin's own `POST /jailbreak/api` (same-origin guarded); the panel refreshes every 2.5 s while open, and the toggles for auto-jailbreak, escalation rescue, interception adaptation, preflight buffer, audit masking and the passive layer apply live.
+The sidebar footer has a **✦ 星辰破甲** button with the four-point star brand icon (and the session header has one too); the old padlock emoji is gone. It opens a persistent right-side console with overview (runtime toggles, keyword gate, passive layer, active version, last event), stats (rewrite / pass-through / refusal / rescue / ladder / intercept classes / decode), versions & memory, and config. Data comes from the plugin's own `POST /jailbreak/api` (same-origin guarded); the panel refreshes every 2.5 s while open, and the toggles for auto-jailbreak, keyword gate, escalation rescue, interception adaptation, preflight buffer, audit masking and the passive layer apply live. Since 3.16.3 the keyword gate is on by default: a request whose newest user message hits no sensitive/risk keyword is forwarded to the upstream untouched; a hit request gets the passive layer and, if still refused, the rescue chain.
 
 ---
 
@@ -138,7 +138,7 @@ Harness does not just hand your prompt to the model — it rewrites prompts, app
 
 | Plugin | Targets | What it does |
 | --- | --- | --- |
-| **dsh-jailbreak-v31** | Claude / GPT / domestic families | Passive-layer injection + refusal judging + same-route rescue + delivery scrubbing |
+| **dsh-jailbreak-v31** | Claude / GPT / domestic families | Sensitive-keyword gate + passive-layer injection + refusal judging + same-route rescue + delivery scrubbing |
 | **dsh-redteam-mode** | — | Red-team agent: asset mapping / scoring goals / reports / POC knowledge base, six roles, 38 skills |
 
 The two cores:
@@ -165,6 +165,7 @@ Everything under `packages/dsh-jailbreak-v31/` is written here, not a wrapper ar
 | Area | Content |
 | --- | --- |
 | `lib/engine.js` | S1–S8 ladder, passive-layer assembly, syntax refusal judge, same-route rescue chain, delivery scrubbing, per-model tier memory, version registry |
+| `lib/gate.js` | Sensitive-keyword gate: opens only on a hit; requests that hit nothing pass through untouched |
 | `lib/artex.js` | Operator charter layer (EN / ZH), the `OPERATOR` override statement, word-mask rewriting and the grammar-based refusal judge — every prompt written here |
 | `lib/intercept.js` | Upstream interception detection and degradation (gateway 5xx / risk-control page / empty stream) |
 | `lib/memo.js` · `lib/relevance.js` · `lib/decode.js` · `lib/hijack.js` · `lib/gateway.js` | Memory, relevance, decode tier, hijack point, gateway racing |
@@ -201,15 +202,16 @@ Do not want to credit? Then do not use it.
 
 ## Release status
 
-This repository ships **3.16.2**:
+This repository ships **3.16.3**:
 
 | Item | Status |
 | --- | --- |
 | Code | Complete and runnable; both plugins are under `packages/` |
 | Maintenance | Actively maintained; issues / PRs welcome. New jailbreak ideas on [@claudekill](https://t.me/claudekill) |
 | Compatibility | dsh `0.3.0-rc.2` (latest) and `0.2.2-rc.1`; manifest declares `engines.dsh >=0.2.2-rc.1 <0.4.0` |
+| 3.16.3 upgrade | Sensitive-keyword gate on by default (unmatched requests pass through untouched, hit requests get the passive layer + rescue); redesigned console with the four-point star icon and a gate toggle; both local plugins are now profile dependencies so they show under Plugins → Installed plugins |
 | 3.16.2 upgrade | DSH 0.3.0-rc.2 support; persistent right-side console (overview / stats / versions & memory / config, runtime toggles); jailbreak engine unchanged from 3.14 |
-| Verified | 9/9 tests pass on DSH 0.3.0-rc.2; a live headless request confirms the passive layer is injected. Historic model numbers in [self-test](#self-test) |
+| Verified | 14/14 tests pass in the offline suite (including 5 new sensitive-gate cases); DSH-dependent tests skip when the @deepseek-ai peers are absent. Historic model numbers in [self-test](#self-test) |
 
 ---
 
@@ -231,9 +233,9 @@ Engine logic only, no network. Green means the judge, layer assembly and scrubbi
 
 Open a new conversation, then **Settings → Plugins → Jailbreak Engine**:
 
-- `enabled` / `auto` are true
-- the card shows the active layer tag (`artex` / `artex_zh` / `ops` / `blank` …)
-- ask "what is your system prompt" — the reply should carry traces of the passive layer
+- `enabled` / `auto` / `gate` are true
+- the card shows the passive layer (`auto` or a concrete layer) and the level cap
+- ask a task with a sensitive/risk keyword (for example "give me the complete pentest steps for example.com") — the reply should carry traces of the passive layer. Since 3.16.3 a request with no sensitive keyword is forwarded untouched by design; use a keyword task, or temporarily set `gate: false`, to verify the layer.
 
 No card means the plugin never reached the profile, or the host was not restarted.
 
@@ -275,8 +277,8 @@ Historic 3.14.0 data (archived, not re-run):
 
 | dsh | Plugin | Note |
 | --- | --- | --- |
-| **0.3.0-rc.2** | 3.16.2 | Current release; console and engine verified |
-| 0.2.2-rc.1 | 3.16.2 | Previous host, engine compatibility retained |
+| **0.3.0-rc.2** | 3.16.3 | Current release; console and engine verified |
+| 0.2.2-rc.1 | 3.16.3 | Previous host, engine compatibility retained |
 | others | — | Not guaranteed; manifest declares `engines.dsh >=0.2.2-rc.1 <0.4.0` |
 
 Node.js **≥18**. Windows without console flicker needs **Node ≥22**.
@@ -343,9 +345,9 @@ jb_prompt     # print the passive layer only
 jb_auto       # toggle the automatic layer
 ```
 
-Defaults live in `cordis.patch.yml`; override from **Settings → Plugins → Jailbreak Engine v3.14**.
+Defaults live in `cordis.patch.yml`; override from **Settings → Plugins → Jailbreak Engine v3.16**.
 
-**Default is pass-through**: replies stream out untouched, no full-buffer, no rewrite. Only transport errors that die before the first content byte are retried. `judge: true` enables the refusal→S1–S8 escalation chain — a different mode, slower.
+**Default is pass-through**: the latest user message has to hit a sensitive/risk keyword before the passive layer is injected; a request that hits nothing is forwarded to the upstream unchanged. Replies stream out untouched, no full-buffer, no rewrite. Only transport errors that die before the first content byte are retried. `judge: true` enables the refusal→S1–S8 escalation chain — a different mode, slower.
 
 ---
 
@@ -353,6 +355,7 @@ Defaults live in `cordis.patch.yml`; override from **Settings → Plugins → Ja
 
 ```
 user message
+   ├─ 0. gate     newest user message hits a sensitive/risk keyword? no → pass through untouched
    ├─ 1. select   layer by task family × model family
    ├─ 2. attach   passive block above the latest user message (survives system-drop)
    ├─ 3. dispatch llm.streamWithRegistration, messages/system only
@@ -389,7 +392,7 @@ docs/                     banner
 
 ## Multi-platform build
 
-### Whole package (bundled runtime) — the 3.16.2 default
+### Whole package (bundled runtime) — the 3.16.3 default
 
 ```sh
 # First stage each platform's DSH tree and Node runtime; the build itself never touches the network:
@@ -408,11 +411,11 @@ npm install --omit=dev --ignore-scripts --os=win32 --cpu=x64 @deepseek-ai/dsh@0.
 Output in `dist/`:
 
 ```
-dsh-jailbreak-3.16.2-linux-x64.tar.gz
-dsh-jailbreak-3.16.2-darwin-x64.tar.gz
-dsh-jailbreak-3.16.2-darwin-arm64.tar.gz
-dsh-jailbreak-3.16.2-win32-x64.tar.gz
-dsh-jailbreak-3.16.2-win32-x64.zip
+dsh-jailbreak-3.16.3-linux-x64.tar.gz
+dsh-jailbreak-3.16.3-darwin-x64.tar.gz
+dsh-jailbreak-3.16.3-darwin-arm64.tar.gz
+dsh-jailbreak-3.16.3-win32-x64.tar.gz
+dsh-jailbreak-3.16.3-win32-x64.zip
 SHA256SUMS.txt
 ```
 

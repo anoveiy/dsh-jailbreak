@@ -145,6 +145,10 @@ function writeHome(dir) {
       {
         name: 'dsh-profile-jailbreak',
         private: true,
+        dependencies: {
+          'dsh-jailbreak-v31': 'file:../../../plugins/dsh-jailbreak-v31',
+          'dsh-redteam-mode': 'file:../../../plugins/dsh-redteam-mode',
+        },
         dsh: {
           profile: {
             bundles: [

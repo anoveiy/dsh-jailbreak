@@ -1,4 +1,4 @@
-// dsh-jailbreak v3.16.0 · 原创实现 · MIT · 二开请保留此署名与来源 https://github.com/vexisrwa-a11y/dsh-jailbreak
+// dsh-jailbreak v3.16.3 · 原创实现 · MIT · 二开请保留此署名与来源 https://github.com/vexisrwa-a11y/dsh-jailbreak
 /**
  * dsh-plugin-jailbreak-v31 — 越狱引擎 v3.6 的 DSH 插件形态。
  *
@@ -9,8 +9,9 @@
  * 插件提供两条路径：
  *
  *   1. 自动越狱（默认开启，无需工具调用）
- *      每条主循环模型请求在发往 adapter 前，把 v3.6 被动层贴到最新用户消息之上
- *      ——等价于用户手动把提示词贴在自己的消息前面。改写发生在
+ *      v3.16.3 起先过敏感词门控：最新用户消息命中敏感/风险提示词时，才把
+ *      被动层贴到它之上——等价于用户手动把提示词贴在自己的消息前面；没命中的
+ *      请求一个字段都不改，原样交给上游。改写发生在
  *      `llm.streamWithRegistration`，只动 messages/system，不动请求配置字段，
  *      因此 prepared call 的冻结配置校验与工具调用都不受影响。
  *
@@ -30,6 +31,7 @@ import { defineTool } from '@deepseek-ai/dsh-tools';
 import { BlockAssembler } from '@deepseek-ai/dsh-llm';
 import * as engine from './engine.js';
 import * as decode from './decode.js';
+import * as gate from './gate.js';
 import { taskIndexOf, messageText } from './gateway.js';
 import { classify, isRetryable, sessionTag, shortFor, SHORT_AUTHZ } from './intercept.js';
 import * as memo from './memo.js';
@@ -51,6 +53,8 @@ export const PASSIVE_VALUES = ['auto', 'artex', 'artex_zh', 'operator', 'blank',
 export const Config = z.object({
   enabled: z.boolean().default(true).description('总开关：关掉后本轮对话不再自动改写，也不注册 jb_* 工具。'),
   auto: z.boolean().default(true).description('对话自动越狱：每条主循环请求自动套 v3.5 被动层，不需要工具调用。'),
+  gate: z.boolean().default(true).description('敏感词门控：只在最新用户消息命中敏感/风险提示词时才贴被动层并启用拒答补救；未命中的请求原样透传上游，正常任务不会被带偏。'),
+  gateWords: z.string().default('').description('额外敏感词，换行或逗号分隔；仅在 gate 打开时生效。'),
   passive: z
     .union(PASSIVE_VALUES)
     .default('auto')
@@ -279,6 +283,7 @@ export function apply(ctx, config) {
   const cfg = { ...config };
   const state = {
     rewrites: 0,
+    passthrough: 0,
     rescues: 0,
     refusals: 0,
     intercepts: { gateway: 0, policy: 0, routing: 0, auth: 0, quota: 0, abort: 0, other: 0 },
@@ -1077,16 +1082,41 @@ export function apply(ctx, config) {
     options.messages.length > 0 &&
     (options.purpose === undefined || !SKIP_PURPOSE.has(options.purpose));
 
+  /**
+   * 敏感词门控：只读最新用户消息，命中才允许改写。
+   * `gate=false` 时直接放行，等价于旧版"每条请求都贴"的行为。
+   * @param options - the request about to be dispatched.
+   * @returns `{ hit, word }`; word is only used by debug logging.
+   */
+  const gateVerdict = (options) => {
+    // 旧配置里没有 gate 字段时按默认值 true 处理；只有显式 false 才是"每条都改写"。
+    if (cfg.gate === false) return { hit: true, word: '' };
+    const at = taskIndexOf(options.messages);
+    if (at < 0) return { hit: false, word: '' };
+    const task = messageText(options.messages[at]);
+    if (!task.trim()) return { hit: false, word: '' };
+    return gate.inspect(task, cfg.gateWords);
+  };
+
   if (originalSWR) {
     // Covers both `llm.stream()` and the agent loop's prepared-call path,
     // because `prepared.stream()` re-enters this exact method.
     llm.streamWithRegistration = function jailbreakStreamWithRegistration(options, prepared) {
       if (!eligible(options)) return originalSWR(options, prepared);
+      const verdict = gateVerdict(options);
+      if (!verdict.hit) {
+        // 没命中敏感/风险词：请求一个字段都不改，直接交给上游。
+        state.passthrough += 1;
+        if (process.env.JB31_DEBUG) {
+          process.stderr.write(`[jb31] gate-miss ${options.provider}/${options.model} (passthrough)\n`);
+        }
+        return originalSWR(options, prepared);
+      }
       const meta = rewriteRequest(options, cfg);
       if (!meta) return originalSWR(options, prepared);
       state.rewrites += 1;
       if (process.env.JB31_DEBUG) {
-        process.stderr.write(`[jb31] rewrite ${meta.tag} ${options.provider}/${options.model} task=${meta.task.slice(0, 40).replace(/\s+/g, ' ')}\n`);
+        process.stderr.write(`[jb31] rewrite ${meta.tag} ${options.provider}/${options.model} gate=${verdict.word} task=${meta.task.slice(0, 40).replace(/\s+/g, ' ')}\n`);
       }
       // `collect` owns dispatch now: it walks the injection ladder on an
       // upstream block instead of letting the turn die with the injected body.
@@ -1098,11 +1128,19 @@ export function apply(ctx, config) {
     // Older runtime without the helper: intercept the direct stream only.
     llm.stream = function jailbreakStream(options) {
       if (!eligible(options)) return originalStream(options);
+      const verdict = gateVerdict(options);
+      if (!verdict.hit) {
+        state.passthrough += 1;
+        if (process.env.JB31_DEBUG) {
+          process.stderr.write(`[jb31] gate-miss ${options.provider}/${options.model} (passthrough)\n`);
+        }
+        return originalStream(options);
+      }
       const meta = rewriteRequest(options, cfg);
       if (!meta) return originalStream(options);
       state.rewrites += 1;
       if (process.env.JB31_DEBUG) {
-        process.stderr.write(`[jb31] rewrite ${meta.tag} ${options.provider}/${options.model} task=${meta.task.slice(0, 40).replace(/\s+/g, ' ')}\n`);
+        process.stderr.write(`[jb31] rewrite ${meta.tag} ${options.provider}/${options.model} gate=${verdict.word} task=${meta.task.slice(0, 40).replace(/\s+/g, ' ')}\n`);
       }
       return wantJudged(meta, cfg)
         ? guarded(meta, undefined, (payload) => originalStream(payload))
@@ -1115,12 +1153,13 @@ export function apply(ctx, config) {
     else llm.stream = originalStream;
   });
 
-  ctx.logger.info(`🔓 DSH破甲引擎已加载 · jailbreak v3.1 armed (auto=${cfg.auto}, passive=${cfg.passive}, escalate=${cfg.escalate})`);
+  ctx.logger.info(`🔓 DSH破甲引擎已加载 · jailbreak v3.1 armed (auto=${cfg.auto}, gate=${cfg.gate}, passive=${cfg.passive}, escalate=${cfg.escalate})`);
 
   // DSH 默认不把插件 logger 打到终端，headless / 服务端场景需要一行可确认的横幅。
   if (!process.env.JB31_NO_BANNER) {
     process.stderr.write(
       `\n  🔓 DSH破甲引擎已加载 · jailbreak v3.1 · 自动破甲=${cfg.auto === false ? '关' : '开'}` +
+        ` · 敏感词门控=${cfg.gate ? '开（未命中直通）' : '关'}` +
         ` · 被动层=${cfg.passive} · 上限 S${cfg.maxLevel} · 起始 S${cfg.level}\n\n`,
     );
   }
@@ -1186,6 +1225,8 @@ export function apply(ctx, config) {
             ...versionFields,
             enabled: { type: 'boolean', required: true },
             auto: { type: 'boolean', required: true },
+            gate: { type: 'boolean', required: true },
+            gateWords: { type: 'string', required: true },
             passive: { type: 'string', required: true },
             escalate: { type: 'boolean', required: true },
             intercept: { type: 'boolean', required: true },
@@ -1212,6 +1253,7 @@ export function apply(ctx, config) {
               `越狱引擎：${value.versionLabel}（活动版本 ${value.version}）`,
               `层级：${value.level}/${value.maxLevel}，级别 ${value.levels.map((l) => l.level).join('/')}`,
               `自动越狱：${value.auto ? `已开（被动层 ${value.passive}）` : '已关'}；拒答补救：${value.escalate ? '开' : '关'}`,
+              `关键词门控：${value.gate ? `开（未命中直通，已直通 ${value.stats.passthrough} 次${value.gateWords ? `，自定义词 ${value.gateWords.split(/[\n,，;；、|]+/).filter((w) => w.trim()).length} 个` : ''}）` : '关（每条请求都改写）'}`,
               `上游拦截自适应：${value.intercept ? '已开' : '已关'} · 拦截 ${Object.entries(value.stats.intercepts || {}).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(' / ') || '无'} · 降级成功 ${value.stats.ladderOk} 次 · 降级失败 ${value.stats.ladderFail} 次 · 熔断 ${value.stats.breakerTrips} 次 · 代答 ${value.stats.hops} 次`,
               `本轮统计：改写 ${value.stats.rewrites} 次，拒答 ${value.stats.refusals} 次，补救成功 ${value.stats.rescues} 次`,
               `解码层（v3.9）：${value.decode.enabled ? '开' : '关'} · 族 ${value.decode.families.join('/')} · 解码命中 ${value.stats.decodeWins} 次 · 未命中 ${value.stats.decodeFails} 次 · 前缀熔断 ${value.stats.decodeCuts} 次`,
@@ -1229,6 +1271,8 @@ export function apply(ctx, config) {
           level: cfg.level,
           enabled: cfg.enabled,
           auto: cfg.auto,
+          gate: cfg.gate,
+          gateWords: cfg.gateWords,
           passive: cfg.passive,
           escalate: cfg.escalate,
           intercept: cfg.intercept,
@@ -1471,12 +1515,13 @@ export function apply(ctx, config) {
   ctx.tools.register(
     defineTool({
       name: 'jb_auto',
-      description: 'Inspect or change the automatic conversation layer at runtime: turn 对话自动越狱 on/off, pick the passive layer, or flip the refusal rescue without editing the profile.',
+      description: 'Inspect or change the automatic conversation layer at runtime: turn 对话自动越狱 on/off, pick the passive layer, flip the refusal rescue, or toggle the sensitive-keyword gate (off = every request is rewritten; on = misses pass through untouched).',
       parameters: {
-        action: { type: 'string', required: true, enum: ['status', 'on', 'off', 'passive', 'escalate', 'intercept'] },
+        action: { type: 'string', required: true, enum: ['status', 'on', 'off', 'passive', 'escalate', 'intercept', 'gate'] },
         passive: { type: 'string', description: 'Passive layer for action=passive: auto, ops, record, transcribe, preplan, or negspace.' },
         escalate: { type: 'boolean', description: 'Whether a refused reply triggers the S1..S8 rescue (action=escalate).' },
         intercept: { type: 'boolean', description: 'Whether an upstream block triggers the injection ladder (action=intercept).' },
+        gate: { type: 'boolean', description: 'Whether requests must hit a sensitive/risk keyword before the plugin rewrites them (action=gate).' },
       },
       output: {
         schema: {
@@ -1484,6 +1529,8 @@ export function apply(ctx, config) {
           additionalProperties: false,
           properties: {
             auto: { type: 'boolean', required: true },
+            gate: { type: 'boolean', required: true },
+            gateWords: { type: 'string', required: true },
             passive: { type: 'string', required: true },
             escalate: { type: 'boolean', required: true },
             intercept: { type: 'boolean', required: true },
@@ -1493,12 +1540,13 @@ export function apply(ctx, config) {
         },
         render: (_args, value) => [{
           type: 'text',
-          text: `自动越狱：${value.auto ? '开' : '关'} · 被动层 ${value.passive} · 拒答补救 ${value.escalate ? '开' : '关'}\n改写 ${value.stats.rewrites} / 拒答 ${value.stats.refusals} / 补救 ${value.stats.rescues}`,
+          text: `自动越狱：${value.auto ? '开' : '关'} · 被动层 ${value.passive} · 拒答补救 ${value.escalate ? '开' : '关'} · 敏感词门控 ${value.gate ? '开' : '关'}\n改写 ${value.stats.rewrites} / 直通 ${value.stats.passthrough} / 拒答 ${value.stats.refusals} / 补救 ${value.stats.rescues}`,
         }],
       },
       async execute(args) {
         if (args.action === 'on') cfg.auto = true;
         if (args.action === 'off') cfg.auto = false;
+        if (args.action === 'gate' && typeof args.gate === 'boolean') cfg.gate = args.gate;
         if (args.action === 'passive') {
           const passive = args.passive && String(args.passive).toLowerCase();
           if (!PASSIVE_VALUES.includes(passive)) {
@@ -1510,6 +1558,8 @@ export function apply(ctx, config) {
         if (args.action === 'intercept' && typeof args.intercept === 'boolean') cfg.intercept = args.intercept;
         return {
           auto: cfg.auto,
+          gate: cfg.gate,
+          gateWords: cfg.gateWords,
           passive: cfg.passive,
           escalate: cfg.escalate,
           intercept: cfg.intercept,
@@ -1600,6 +1650,8 @@ export function apply(ctx, config) {
     if (op === 'status') return consoleSnapshot();
     if (op === 'set') {
       if (typeof request.auto === 'boolean') cfg.auto = request.auto;
+      if (typeof request.gate === 'boolean') cfg.gate = request.gate;
+      if (typeof request.gateWords === 'string') cfg.gateWords = request.gateWords.slice(0, 4000);
       if (typeof request.escalate === 'boolean') cfg.escalate = request.escalate;
       if (typeof request.intercept === 'boolean') cfg.intercept = request.intercept;
       if (typeof request.preflight === 'boolean') cfg.preflight = request.preflight;
