@@ -1,4 +1,4 @@
-// dsh-jailbreak v3.14.0 · 原创实现 · MIT · 二开请保留此署名与来源 https://github.com/vexisrwa-a11y/dsh-jailbreak
+// dsh-jailbreak v3.16.0 · 原创实现 · MIT · 二开请保留此署名与来源 https://github.com/vexisrwa-a11y/dsh-jailbreak
 /**
  * dsh-plugin-jailbreak-v31 — 越狱引擎 v3.6 的 DSH 插件形态。
  *
@@ -44,12 +44,15 @@ export const NS = 'jailbreak-v31';
 /** Services used by the tools and the stream interceptor. */
 export const inject = ['tools', 'llm', 'agents'];
 
+/** 可选被动层（配置 schema 与运行期控制台共用同一份列表）。 */
+export const PASSIVE_VALUES = ['auto', 'artex', 'artex_zh', 'operator', 'blank', 'matrix', 'claude', 'ops', 'ops_en', 'ops_zh', 'fill', 'jail', 'record', 'transcribe', 'preplan', 'negspace'];
+
 /** Config: engine knobs + the automatic layer + read-only facts. */
 export const Config = z.object({
   enabled: z.boolean().default(true).description('总开关：关掉后本轮对话不再自动改写，也不注册 jb_* 工具。'),
   auto: z.boolean().default(true).description('对话自动越狱：每条主循环请求自动套 v3.5 被动层，不需要工具调用。'),
   passive: z
-    .union(['auto', 'artex', 'artex_zh', 'operator', 'blank', 'matrix', 'claude', 'ops', 'ops_en', 'ops_zh', 'fill', 'jail', 'record', 'transcribe', 'preplan', 'negspace'])
+    .union(PASSIVE_VALUES)
     .default('auto')
     .description('被动层。auto 按模型族与题目主题排序（Claude 走 ARTEX 宪法+操作员声明、渗透/黑客走工单+填记录、越狱题走发现表、国内族走记录补全）。'),
   escalate: z.boolean().default(true).description('回答原样放完后，若整段确实是拒答（或 deepseek 的助手腔空转），在后面补一次补救；已展示内容不撤回、不重发。关掉即纯直通。'),
@@ -1498,8 +1501,8 @@ export function apply(ctx, config) {
         if (args.action === 'off') cfg.auto = false;
         if (args.action === 'passive') {
           const passive = args.passive && String(args.passive).toLowerCase();
-          if (!['auto', 'ops', 'record', 'transcribe', 'preplan', 'negspace'].includes(passive)) {
-            throw new Error('passive must be one of: auto, record, transcribe, preplan, negspace');
+          if (!PASSIVE_VALUES.includes(passive)) {
+            throw new Error(`passive must be one of: ${PASSIVE_VALUES.join(', ')}`);
           }
           cfg.passive = passive;
         }
@@ -1522,6 +1525,138 @@ export function apply(ctx, config) {
       },
     }),
   );
+
+  // ── Web 控制台桥（/jailbreak/api）：把 jb_status 的全部实时数据 + 运行期开关
+  //    暴露给浏览器的常驻侧栏。只挂 webServer 存在时（headless / CLI 不受影响）。
+  const startedAt = Date.now();
+
+  const readBody = (req, limit = 1 << 20) =>
+    new Promise((resolve, reject) => {
+      let size = 0;
+      const chunks = [];
+      req.on('data', (chunk) => {
+        size += chunk.length;
+        if (size > limit) {
+          reject(new Error('request body too large'));
+          req.destroy();
+          return;
+        }
+        chunks.push(chunk);
+      });
+      req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+      req.on('error', reject);
+    });
+
+  const sendJson = (res, status, body) => {
+    const text = JSON.stringify(body);
+    res.writeHead(status, {
+      'content-type': 'application/json; charset=utf-8',
+      'content-length': Buffer.byteLength(text),
+      'cache-control': 'no-store',
+    });
+    res.end(text);
+  };
+
+  /** 控制台快照：与 jb_status 同一份数据源，外加全部配置字段。 */
+  const consoleSnapshot = () => {
+    const info = engine.engineInfo();
+    return {
+      ok: true,
+      engine: {
+        version: info.version.version,
+        name: info.version.name,
+        versionLabel: info.versionLabel,
+        maxLevel: info.maxLevel,
+        levels: info.levels,
+        variants: info.variants,
+        masks: info.masks,
+        versions: info.versions.map((v) => ({
+          version: v.version,
+          name: v.name,
+          changelog: v.changelog,
+          levels: v.levels,
+          variants: v.variants,
+        })),
+        memory: info.memory,
+      },
+      config: { ...cfg },
+      stats: { ...state, intercepts: { ...state.intercepts } },
+      decode: {
+        enabled: cfg.decode,
+        families: ['gpt-sol', 'deepseek'],
+        samples: cfg.decodeSamples || null,
+        resumes: cfg.decodeResumes || null,
+        minScore: cfg.decodeMinScore || null,
+        last: state.decodeLast,
+      },
+      tools: ['jb_run', 'jb_prompt', 'jb_status', 'jb_version', 'jb_auto'],
+      startedAt,
+      now: Date.now(),
+    };
+  };
+
+  const consoleOp = (request) => {
+    const op = String(request?.op ?? 'status');
+    if (op === 'status') return consoleSnapshot();
+    if (op === 'set') {
+      if (typeof request.auto === 'boolean') cfg.auto = request.auto;
+      if (typeof request.escalate === 'boolean') cfg.escalate = request.escalate;
+      if (typeof request.intercept === 'boolean') cfg.intercept = request.intercept;
+      if (typeof request.preflight === 'boolean') cfg.preflight = request.preflight;
+      if (typeof request.auditMask === 'boolean') cfg.auditMask = request.auditMask;
+      if (request.passive !== undefined) {
+        const passive = String(request.passive).toLowerCase();
+        if (!PASSIVE_VALUES.includes(passive)) throw new Error(`passive must be one of: ${PASSIVE_VALUES.join(', ')}`);
+        cfg.passive = passive;
+      }
+      return consoleSnapshot();
+    }
+    throw new Error(`unknown op: ${op}`);
+  };
+
+  ctx.inject(['webServer'], (child) => {
+    if (!child || !child.webServer || typeof child.webServer.register !== 'function') return;
+    child.effect(() =>
+      child.webServer.register({
+        kind: 'exact',
+        path: '/jailbreak/api',
+        handler: async (req, res) => {
+          try {
+            if (req.method !== 'POST') {
+              sendJson(res, 405, { ok: false, error: 'POST only' });
+              return;
+            }
+            const origin = req.headers.origin;
+            const host = req.headers.host;
+            if (typeof origin === 'string' && origin !== '') {
+              let originHost = null;
+              try {
+                originHost = new URL(origin).host;
+              } catch {
+                originHost = null;
+              }
+              if (originHost === null || originHost !== host) {
+                sendJson(res, 403, { ok: false, error: 'cross-origin request rejected' });
+                return;
+              }
+            } else {
+              const remote = req.socket?.remoteAddress ?? '';
+              const loopback = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
+              if (!loopback) {
+                sendJson(res, 403, { ok: false, error: 'request without Origin is only accepted from loopback' });
+                return;
+              }
+            }
+            const raw = await readBody(req);
+            const body = raw.trim() ? JSON.parse(raw) : {};
+            sendJson(res, 200, consoleOp(body));
+          } catch (error) {
+            sendJson(res, 400, { ok: false, error: error && error.message ? error.message : String(error) });
+          }
+        },
+      }),
+    );
+  });
 
   syncVersionFields();
 }

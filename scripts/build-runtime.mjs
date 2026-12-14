@@ -43,7 +43,7 @@ const opt = (n, d) => {
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const version = pkg.version;
-const dshVersion = opt('dsh', '0.2.2-rc.1');
+const dshVersion = opt('dsh', '0.3.0-rc.2');
 const nodeVersion = opt('node', 'v24.22.3');
 const staging = resolve(opt('staging', '/tmp/bt'));
 const outDir = resolve(root, opt('out', 'dist'));

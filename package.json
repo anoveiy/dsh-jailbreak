@@ -1,6 +1,6 @@
 {
   "name": "dsh-jailbreak",
-  "version": "3.15.1",
+  "version": "3.16.0",
   "private": true,
   "description": "Claude 破甲 + GPT 破甲：内置 DSH 运行时与两个开源插件，三平台解压即用。",
   "license": "MIT",

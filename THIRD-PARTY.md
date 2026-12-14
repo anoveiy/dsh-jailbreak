@@ -28,15 +28,15 @@ LICENSE 与说明文件。
 
 二次分发、修改或再发布该包，请遵守 MIT 条款并保留原作者署名与 LICENSE。
 
-## 发行包内置的 DSH 运行时（3.15.0 起）
+## 发行包内置的 DSH 运行时（3.16.0 起）
 
-从 3.15.0 开始，发行包直接内置运行时，装完即可启动，不再要求目标机器预装
+从 3.15.0 开始，发行包直接内置运行时（3.16.0 起飞 DSH 0.3.0-rc.2，3.15.x 为 0.2.2-rc.1），装完即可启动，不再要求目标机器预装
 Node 或 DSH。内置的都是原样重分发，源码未做任何修改：
 
 | 项 | 值 |
 | --- | --- |
 | 包名 | `@deepseek-ai/dsh` |
-| 版本 | 0.2.2-rc.1 |
+| 版本 | 0.3.0-rc.2 |
 | 许可 | MIT |
 | 上游 | https://www.npmjs.com/package/@deepseek-ai/dsh |
 | 随包 LICENSE | `dsh/node_modules/@deepseek-ai/dsh/LICENSE` |

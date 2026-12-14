@@ -1,7 +1,7 @@
 {
   "name": "dsh-jailbreak-v31",
-  "version": "3.14.0",
-  "description": "Claude 破甲 + GPT 破甲引擎 v3.14：被动层贴在请求前，拒答判定后同路由补救链，出口清洗去包装腔；含 jb_* 工具与 Web 端状态卡片。",
+  "version": "3.16.0",
+  "description": "Claude 破甲 + GPT 破甲引擎 v3.16：被动层贴在请求前，拒答判定后同路由补救链，出口清洗去包装腔；含 jb_* 工具、Web 端插件卡片与常驻监控控制台，兼容 DSH 0.2.2 / 0.3.0",
   "keywords": [
     "dsh",
     "deepseek-harness",
@@ -49,9 +49,12 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0",
-    "@deepseek-ai/dsh-llm": "0.2.2-rc.1",
-    "@deepseek-ai/dsh-tools": "0.2.2-rc.1",
-    "@deepseek-ai/schemastery": "~3.19.0"
+    "@deepseek-ai/cordis": ">=4.1.0 <5",
+    "@deepseek-ai/dsh-llm": ">=0.2.2-rc.1 <0.4.0",
+    "@deepseek-ai/dsh-tools": ">=0.2.2-rc.1 <0.4.0",
+    "@deepseek-ai/schemastery": ">=3.19.0 <4"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <0.4.0"
   }
 }

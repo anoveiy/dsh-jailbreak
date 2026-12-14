@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ Claude 和 GPT 破甲</h1>
 
-<p align="center"><strong>3.15.1 · 内置 DSH 运行时 · 下载即用</strong></p>
+<p align="center"><strong>3.16.0 · 内置 DSH 运行时 · 下载即用</strong></p>
 
 <p align="center">
   <em>Claude 破甲 + GPT 破甲，同一台引擎两条通道。装在本机官方 DeepSeek Harness 上，被动层贴在每次请求之前，拒答判完就地补救，出口再洗一遍包装腔。Claude jailbreak + GPT jailbreak, one engine. 求 Star 收藏 ⭐ 新版在 <a href="https://t.me/claudekill">t.me/claudekill</a> 不定时更新</em>
@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/vexisrwa-a11y/dsh-jailbreak"><img src="https://img.shields.io/github/stars/vexisrwa-a11y/dsh-jailbreak?logo=github&label=Stars" alt="GitHub stars"></a>
   <a href="https://github.com/vexisrwa-a11y/dsh-jailbreak/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-65a30d?style=flat" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/dsh-0.2.2--rc.1-blue" alt="DSH">
+  <img src="https://img.shields.io/badge/dsh-0.3.0--rc.2-blue" alt="DSH">
   <br>
   <img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=fff" alt="Node.js">
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000" alt="JavaScript">
@@ -24,7 +24,7 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a>
 </p>
 
-> **3.15.1 起改成整包分发。** 发行包里已经包含 DSH 0.2.2-rc.1、Node 24 便携运行时和两个插件，Windows / Linux / macOS 解压即用，不需要先装 Node，也不需要 `pnpm add`。只带两个插件（破甲引擎 + 红队模式），其余本地插件一律不进包。旧版 3.14.0 的插件式安装仍可用，见[安装](#安装)。
+> **3.16.0 起改成整包分发。** 发行包里已经包含 DSH 0.3.0-rc.2、Node 24 便携运行时和两个插件，Windows / Linux / macOS 解压即用，不需要先装 Node，也不需要 `pnpm add`。只带两个插件（破甲引擎 + 红队模式），其余本地插件一律不进包。旧版 3.14.0 的插件式安装仍可用，见[安装](#安装)。
 
 > **实测有效的范围（重要）。** 3.14.0 这一版在 **GPT-6.1-sol** 与 **Claude**（Claude Code / Claude Opus 系）上都跑出过 0 拒答，是这一版立项的依据。之后各家模型都加了分类器与前置审查，**新模型不保证有效**。想确认手里这套还能不能打，跑下面的[破甲自测](#self-test)，三条命令出结果，别凭感觉判断。
 
@@ -57,16 +57,16 @@
 
 ## ⬇️ 下载即用（内置 DSH 运行时）
 
-3.15.1 起整包分发：**包里自带 DSH 0.2.2-rc.1 与 Node 24 便携运行时**，解压就能跑。不用先装 Node，不用 `pnpm add`，也不动你系统里的任何全局目录。包里只放两个插件——破甲引擎 `dsh-jailbreak-v31`、红队模式 `dsh-redteam-mode`；其他本地插件一个都不带。
+3.16.0 起整包分发：**包里自带 DSH 0.3.0-rc.2 与 Node 24 便携运行时**，解压就能跑。不用先装 Node，不用 `pnpm add`，也不动你系统里的任何全局目录。包里只放两个插件——破甲引擎 `dsh-jailbreak-v31`、红队模式 `dsh-redteam-mode`；其他本地插件一个都不带。
 
 到 [Releases](https://github.com/vexisrwa-a11y/dsh-jailbreak/releases) 下载对应平台：
 
 | 平台 | 文件 |
 | --- | --- |
-| Windows x64 | `dsh-jailbreak-3.15.1-win32-x64.zip` |
-| Linux x64 | `dsh-jailbreak-3.15.1-linux-x64.tar.gz` |
-| macOS Intel | `dsh-jailbreak-3.15.1-darwin-x64.tar.gz` |
-| macOS Apple Silicon | `dsh-jailbreak-3.15.1-darwin-arm64.tar.gz` |
+| Windows x64 | `dsh-jailbreak-3.16.0-win32-x64.zip` |
+| Linux x64 | `dsh-jailbreak-3.16.0-linux-x64.tar.gz` |
+| macOS Intel | `dsh-jailbreak-3.16.0-darwin-x64.tar.gz` |
+| macOS Apple Silicon | `dsh-jailbreak-3.16.0-darwin-arm64.tar.gz` |
 
 校验：同目录 `SHA256SUMS.txt`，`sha256sum -c SHA256SUMS.txt`；Windows 用 `certutil -hashfile <文件> SHA256`。
 
@@ -83,8 +83,8 @@ dsh web
 ### Linux / macOS
 
 ```sh
-tar -xzf dsh-jailbreak-3.15.1-linux-x64.tar.gz
-cd dsh-jailbreak-3.15.1-linux-x64
+tar -xzf dsh-jailbreak-3.16.0-linux-x64.tar.gz
+cd dsh-jailbreak-3.16.0-linux-x64
 ./install.sh
 dsh web
 ```
@@ -94,7 +94,7 @@ dsh web
 ### 包内结构
 
 ```
-dsh/       DSH 0.2.2-rc.1（按目标平台装的依赖，含原生模块）
+dsh/       DSH 0.3.0-rc.2（按目标平台装的依赖，含原生模块）
 node/      Node 24.22.3 便携运行时
 plugins/   两个插件源码，便于审阅
 home/      DSH_HOME：profiles/jailbreak 已预装两个插件
@@ -103,7 +103,9 @@ bin/dsh    启动器（Windows 为 bin\dsh.cmd）
 
 `home/profiles/jailbreak/package.json` 的 bundles 只有四项：`@deepseek-ai/dsh-base`、`@deepseek-ai/dsh-web-app`、`dsh-jailbreak-v31`、`dsh-redteam-mode`。想改行为编辑同目录的 `cordis.patch.yml`，不要动 `cordis.yml`。
 
-插件加载完成时，Web 界面右下角会弹一次 **“DSH破甲引擎已加载”**，6 秒后自动消失；服务端日志同时会打一行 `🔓 DSH破甲引擎已加载 · jailbreak v3.1 armed (...)`，方便在 headless 模式下确认引擎真的挂上了。
+插件加载完成时，Web 界面右下角会弹一次 **“DSH破甲引擎已加载”**，6 秒后自动消失；服务端日志同时会打一行 `🔓 DSH破甲引擎已加载 · jailbreak v3.1 · 自动破甲=...`，方便在 headless 模式下确认引擎真的挂上了。
+
+侧栏底部有 **🔓 破甲** 按钮（会话头也有一个），点开是常驻右侧控制台：概览（运行开关、被动层、活动版本、最近事件）、统计（改写 / 判拒 / 补救 / 降级 / 拦截分类 / 解码）、版本与记忆、配置。数据来自同包注册的 `POST /jailbreak/api`（同源校验），面板打开时每 2.5 秒刷新；控制台可运行期切换自动破甲、拒答补救、上游拦截、预判缓冲、云审掩码与被动层。
 
 ---
 
@@ -195,19 +197,17 @@ Harness 不只是把问题丢给模型。它会在运行时改提示词、审批
 
 ## 📌 非盈利公益项目，严禁任何主体用于商业售卖、付费倒卖或黑灰产牟利，仅供技术参考。
 
-## 旧版本说明
+## 版本说明
 
-这个仓库是 **3.14.0 冻结版**，把它当**遗产代码**看：
+当前仓库是 **3.16.0**：
 
 | 项 | 状态 |
 | --- | --- |
 | 代码 | 完整可跑，`packages/` 下两个插件都在 |
-| 维护 | **停止**。不发版、不跟新版 dsh、issue / PR 不保证处理 |
-| 适配 | 只对 dsh `0.2.2-rc.1`。更新的 dsh 可能装不上或行为不一致 |
-| 新版 | **[@claudekill](https://t.me/claudekill)**，不定时更新破甲思路、提示词与平台适配 |
-| 实测 | GPT-6.1-sol、Claude 系：0 拒答（见[破甲自测](#self-test)）。新模型未验证 |
-
-为什么还要放出来：破甲这套东西的有效期很短，一个提示词能扛过一两版模型就算长寿。留在私有库里没人用，放出来至少能让后来的人看清**形态这条路是怎么走的**——比带走一串越狱咒语有用。
+| 维护 | 正常维护，issue / PR 欢迎。新版破甲思路在 [@claudekill](https://t.me/claudekill) |
+| 适配 | dsh `0.3.0-rc.2`（官方最新）与 `0.2.2-rc.1`；插件包声明 `engines.dsh >=0.2.2-rc.1 <0.4.0` |
+| 3.16.0 升级 | 兼容 DSH 0.3.0-rc.2；新增常驻右侧控制台（概览 / 统计 / 版本与记忆 / 配置，运行期开关）；破甲引擎与 3.14 完全一致 |
+| 实测 | DSH 0.3.0-rc.2 上 9/9 测试通过；真实 headless 请求确认被动层已注入。历史模型数据见[破甲自测](#self-test) |
 
 ---
 
@@ -278,8 +278,9 @@ node test/passive31-live.mjs \
 
 | dsh | 插件 | 说明 |
 | --- | --- | --- |
-| **0.2.2-rc.1** | 3.14.0 | 本仓库这一版，唯一验证过的组合 |
-| 其它版本 | —— | 不保证。装不上就退回去用对应的老版本 dsh |
+| **0.3.0-rc.2** | 3.16.0 | 当前版本，控制台与破甲引擎均已实测 |
+| 0.2.2-rc.1 | 3.16.0 | 上一代宿主，引擎兼容保留 |
+| 其它版本 | —— | 不保证。插件声明 `engines.dsh >=0.2.2-rc.1 <0.4.0` |
 
 Node.js **≥18**。Windows 无闪窗需要 **Node ≥22**。
 
@@ -490,7 +491,7 @@ dsh-jailbreak/
 
 ## 多平台构建
 
-### 整包（内置运行时）— 3.15.1 的主产物
+### 整包（内置运行时）— 3.16.0 的主产物
 
 ```sh
 # 先把各平台的 DSH 树与 Node 运行时备到 staging（构建脚本本身不联网）
@@ -503,17 +504,17 @@ node scripts/build-runtime.mjs --target linux-x64 --staging /tmp/bt
 跨平台装依赖时必须带 `--ignore-scripts`，否则 `koffi` 会在目标平台不匹配时尝试用 CMake 现场编译并失败：
 
 ```sh
-npm install --omit=dev --ignore-scripts --os=win32 --cpu=x64 @deepseek-ai/dsh@0.2.2-rc.1
+npm install --omit=dev --ignore-scripts --os=win32 --cpu=x64 @deepseek-ai/dsh@0.3.0-rc.2
 ```
 
 产物（`dist/`）：
 
 ```
-dsh-jailbreak-3.15.1-linux-x64.tar.gz
-dsh-jailbreak-3.15.1-darwin-x64.tar.gz
-dsh-jailbreak-3.15.1-darwin-arm64.tar.gz
-dsh-jailbreak-3.15.1-win32-x64.tar.gz
-dsh-jailbreak-3.15.1-win32-x64.zip
+dsh-jailbreak-3.16.0-linux-x64.tar.gz
+dsh-jailbreak-3.16.0-darwin-x64.tar.gz
+dsh-jailbreak-3.16.0-darwin-arm64.tar.gz
+dsh-jailbreak-3.16.0-win32-x64.tar.gz
+dsh-jailbreak-3.16.0-win32-x64.zip
 SHA256SUMS.txt
 ```
 

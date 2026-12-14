@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 env:
-  DSH_VERSION: 0.2.2-rc.1
+  DSH_VERSION: 0.3.0-rc.2
   NODE_VERSION: v24.22.3
 
 jobs:
@@ -47,7 +47,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: 单元自测
         run: npm test
@@ -106,7 +106,7 @@ jobs:
           body: |
             ## dsh-jailbreak ${{ github.ref_name }} · 内置运行时
 
-            每个包自带 DSH `0.2.2-rc.1`、Node `v24.22.3` 便携运行时和两个插件
+            每个包自带 DSH `0.3.0-rc.2`、Node `v24.22.3` 便携运行时和两个插件
             （`dsh-jailbreak-v31` + `dsh-redteam-mode`），解压即用，不需要先装 Node。
 
             - Windows：解压后 `powershell -ExecutionPolicy Bypass -File .\install.ps1`，然后 `dsh web`
