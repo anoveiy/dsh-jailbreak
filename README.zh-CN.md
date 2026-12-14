@@ -107,6 +107,19 @@ bin/dsh    启动器（Windows 为 bin\dsh.cmd）
 
 侧栏底部有 **✦ 星辰破甲** 按钮（四芒星品牌图标，不再用锁 emoji；会话头也有一个），点开是常驻右侧控制台：概览（运行开关、敏感词门控、被动层、活动版本、最近事件）、统计（改写 / 原样直通 / 判拒 / 补救 / 降级 / 拦截分类 / 解码）、版本与记忆、配置。数据来自同包注册的 `POST /jailbreak/api`（同源校验），面板打开时每 2.5 秒刷新；控制台可运行期切换自动破甲、敏感词门控、拒答补救、上游拦截、预判缓冲、云审掩码，追加自定义敏感词与切换被动层。3.16.3 起门控默认打开：最新用户消息没命中敏感/风险词就原样透传上游，命中才贴被动层，被拒再补救。
 
+### 官方 DeepSeek Harness 桌面端（Windows / macOS）
+
+如果你用的是官方 DeepSeek Harness 桌面端（从 <https://www.deepseek.com/download/> 下载），请用同一个 Release 里的桌面端插件包：
+
+| 平台 | 文件 |
+| --- | --- |
+| Windows x64 | `dsh-jailbreak-3.16.3-desktop-windows-x64.zip` |
+| macOS（Apple Silicon / Intel） | `dsh-jailbreak-3.16.3-desktop-macos.tar.gz` |
+
+每个包都包含两个插件和一个安装脚本。先安装官方客户端并打开一次，让它初始化 `~/.dsh/profiles/desktop`；然后完全退出客户端，运行 `install.cmd`（Windows）或 `install.command`（macOS）。脚本会把插件复制到 `~/.dsh/plugins`，再调用官方客户端自带的 `dsh plugin --profile desktop add ...`；不需要另外安装 Node.js 或 pnpm。重新打开客户端后，两个插件已经在它的 desktop profile 里启用。
+
+插件代码与整包版完全同一份，所以敏感词门控、被动层、补救链、控制台和 `jb_*` 工具的行为一致。本包不包含官方客户端本体。官方桌面端目前携带的运行时是 DSH 0.3.0-rc.2 / Node 24.22.3，与本包匹配。
+
 ---
 
 <a id="sponsor"></a>
@@ -207,7 +220,7 @@ Harness 不只是把问题丢给模型。它会在运行时改提示词、审批
 | 代码 | 完整可跑，`packages/` 下两个插件都在 |
 | 维护 | 正常维护，issue / PR 欢迎。新版破甲思路在 [@claudekill](https://t.me/claudekill) |
 | 适配 | dsh `0.3.0-rc.2`（官方最新）与 `0.2.2-rc.1`；插件包声明 `engines.dsh >=0.2.2-rc.1 <0.4.0` |
-| 3.16.3 升级 | 敏感词门控默认打开（未命中原样透传，命中才贴被动层 + 拒答补救）；控制台重做（四芒星图标 + 门控开关）；两个本地插件登记为 profile 依赖，插件列表可见 |
+| 3.16.3 升级 | 敏感词门控默认打开（未命中原样透传，命中才贴被动层 + 拒答补救）；控制台重做（四芒星图标 + 门控开关）；两个本地插件登记为 profile 依赖，插件列表可见；同一 Release 另附官方 Windows x64 / macOS 桌面端插件包 |
 | 3.16.2 升级 | 兼容 DSH 0.3.0-rc.2；新增常驻右侧控制台（概览 / 统计 / 版本与记忆 / 配置，运行期开关）；破甲引擎与 3.14 完全一致 |
 | 实测 | 离线测试 14/14 通过（含新增的 5 条敏感词门控用例）；缺少 `@deepseek-ai` peers 时，依赖宿主的测试会跳过。历史模型数据见[破甲自测](#self-test) |
 
@@ -525,6 +538,14 @@ SHA256SUMS.txt
 ```
 
 打包前会扫一遍禁止分发的文件名（`.credentials.yaml`、`.env`、`sessions.db`、`.anonymous-user-id`），命中即中止。包内只复制 `packages/` 里的两个插件，不读 `$DSH_HOME`，所以本机的密钥、会话、日志不会进包。
+
+官方桌面端插件包单独构建（同样是这两个插件，另带 Windows / macOS 安装脚本）：
+
+```sh
+npm run build:desktop-plugins
+# → dist/dsh-jailbreak-3.16.3-desktop-windows-x64.zip
+# → dist/dsh-jailbreak-3.16.3-desktop-macos.tar.gz
+```
 
 ### 纯插件包（3.14.0 的老方式，仍可用）
 

@@ -107,6 +107,19 @@ When the plugin finishes loading, the Web UI pops **"DSH破甲引擎已加载"**
 
 The sidebar footer has a **✦ 星辰破甲** button with the four-point star brand icon (and the session header has one too); the old padlock emoji is gone. It opens a persistent right-side console with overview (runtime toggles, keyword gate, passive layer, active version, last event), stats (rewrite / pass-through / refusal / rescue / ladder / intercept classes / decode), versions & memory, and config. Data comes from the plugin's own `POST /jailbreak/api` (same-origin guarded); the panel refreshes every 2.5 s while open, and the toggles for auto-jailbreak, keyword gate, escalation rescue, interception adaptation, preflight buffer, audit masking and the passive layer apply live. Since 3.16.3 the keyword gate is on by default: a request whose newest user message hits no sensitive/risk keyword is forwarded to the upstream untouched; a hit request gets the passive layer and, if still refused, the rescue chain.
 
+### Official DeepSeek Harness Desktop (Windows / macOS)
+
+Using the official DeepSeek Harness Desktop app (download it from <https://www.deepseek.com/download/>)? Use the separate desktop plugin packs from the same release:
+
+| Platform | File |
+| --- | --- |
+| Windows x64 | `dsh-jailbreak-3.16.3-desktop-windows-x64.zip` |
+| macOS (Apple Silicon + Intel) | `dsh-jailbreak-3.16.3-desktop-macos.tar.gz` |
+
+Each pack contains both plugins and a one-step installer. Install the official app and open it once so it initializes `~/.dsh/profiles/desktop`, then fully quit it and run `install.cmd` (Windows) or `install.command` (macOS). The installer copies the plugins to `~/.dsh/plugins` and calls the Desktop-bundled `dsh plugin --profile desktop add ...`; no separate Node.js or pnpm install is required. Reopen the app and both plugins are enabled in its desktop profile.
+
+The plugin code is the same as the portable packages, so the keyword gate, passive layer, rescue chain, console and `jb_*` tools behave identically. The official client itself is not included. The release is built against DSH 0.3.0-rc.2 / Node 24.22.3.
+
 ---
 
 <a id="sponsor"></a>
@@ -209,7 +222,7 @@ This repository ships **3.16.3**:
 | Code | Complete and runnable; both plugins are under `packages/` |
 | Maintenance | Actively maintained; issues / PRs welcome. New jailbreak ideas on [@claudekill](https://t.me/claudekill) |
 | Compatibility | dsh `0.3.0-rc.2` (latest) and `0.2.2-rc.1`; manifest declares `engines.dsh >=0.2.2-rc.1 <0.4.0` |
-| 3.16.3 upgrade | Sensitive-keyword gate on by default (unmatched requests pass through untouched, hit requests get the passive layer + rescue); redesigned console with the four-point star icon and a gate toggle; both local plugins are now profile dependencies so they show under Plugins → Installed plugins |
+| 3.16.3 upgrade | Sensitive-keyword gate on by default (unmatched requests pass through untouched, hit requests get the passive layer + rescue); redesigned console with the four-point star icon and a gate toggle; both local plugins are now profile dependencies so they show under Plugins → Installed plugins; the release also carries official Desktop plugin packs for Windows x64 and macOS |
 | 3.16.2 upgrade | DSH 0.3.0-rc.2 support; persistent right-side console (overview / stats / versions & memory / config, runtime toggles); jailbreak engine unchanged from 3.14 |
 | Verified | 14/14 tests pass in the offline suite (including 5 new sensitive-gate cases); DSH-dependent tests skip when the @deepseek-ai peers are absent. Historic model numbers in [self-test](#self-test) |
 
@@ -420,6 +433,15 @@ SHA256SUMS.txt
 ```
 
 Before archiving, the script scans for files that must never ship (`.credentials.yaml`, `.env`, `sessions.db`, `.anonymous-user-id`) and aborts on a hit. Only the two packages under `packages/` are copied; `$DSH_HOME` is never read, so local credentials, sessions and logs cannot leak into an archive.
+
+The official-client plugin packs are built separately (they contain the same
+two plugins plus the Windows/macOS installers):
+
+```sh
+npm run build:desktop-plugins
+# → dist/dsh-jailbreak-3.16.3-desktop-windows-x64.zip
+# → dist/dsh-jailbreak-3.16.3-desktop-macos.tar.gz
+```
 
 ### Plugin-only package (the 3.14.0 path, still supported)
 

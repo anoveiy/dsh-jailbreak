@@ -38,7 +38,7 @@ BODY=$(cat <<'JSON'
 {
   "tag_name": "v3.16.3",
   "name": "dsh-jailbreak 3.16.3 · 内置 DSH 运行时",
-  "body": "每个包自带 DSH 0.3.0-rc.2、Node v24.22.3 便携运行时和两个插件（dsh-jailbreak-v31 + dsh-redteam-mode），解压即用，不需要先装 Node。\n\n- Windows：解压后 `powershell -ExecutionPolicy Bypass -File .\\install.ps1`，再 `dsh web`\n- Linux / macOS：解压后 `./install.sh`，再 `dsh web`\n\n校验：`sha256sum -c SHA256SUMS.txt`。",
+  "body": "整包自带 DSH 0.3.0-rc.2、Node v24.22.3 便携运行时和两个插件（dsh-jailbreak-v31 + dsh-redteam-mode），解压即用，不需要先装 Node。\n\n- Windows：解压后 `powershell -ExecutionPolicy Bypass -File .\\install.ps1`，再 `dsh web`\n- Linux / macOS：解压后 `./install.sh`，再 `dsh web`\n- 官方桌面端（Windows x64 / macOS）：先安装官方 DeepSeek Harness 桌面端并启动一次、完全退出，再运行 `*-desktop-windows-x64.zip` 里的 `install.cmd` 或 `*-desktop-macos.tar.gz` 里的 `install.command`（插件包不含客户端本体）\n\n校验：`sha256sum -c SHA256SUMS.txt`。",
   "draft": false,
   "prerelease": false
 }

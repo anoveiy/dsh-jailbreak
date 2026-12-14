@@ -82,8 +82,33 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: 构建官方桌面端插件包
+        run: node scripts/build-desktop-plugin-packs.mjs
+
+      - name: 收集产物
+        run: |
+          mkdir -p out
+          find dist -maxdepth 1 -type f -name '*-desktop-*' -exec cp {} out/ \;
+          ls -lh out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dsh-jailbreak-desktop
+          path: out/*
+          if-no-files-found: error
+          retention-days: 14
+
   release:
-    needs: build
+    needs: [build, desktop]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     steps:
@@ -106,10 +131,11 @@ jobs:
           body: |
             ## dsh-jailbreak ${{ github.ref_name }} · 内置运行时
 
-            每个包自带 DSH `0.3.0-rc.2`、Node `v24.22.3` 便携运行时和两个插件
+            整包自带 DSH `0.3.0-rc.2`、Node `v24.22.3` 便携运行时和两个插件
             （`dsh-jailbreak-v31` + `dsh-redteam-mode`），解压即用，不需要先装 Node。
 
             - Windows：解压后 `powershell -ExecutionPolicy Bypass -File .\install.ps1`，然后 `dsh web`
             - Linux / macOS：解压后 `./install.sh`，然后 `dsh web`
+            - 官方桌面端（Windows x64 / macOS）：先安装官方 DeepSeek Harness 桌面端并启动一次、完全退出，再运行 `*-desktop-windows-x64.zip` 里的 `install.cmd` 或 `*-desktop-macos.tar.gz` 里的 `install.command`（插件包不含客户端本体）
 
             校验：`sha256sum -c SHA256SUMS.txt`。新的破甲思路与适配在 Telegram：[@claudekill](https://t.me/claudekill)。
