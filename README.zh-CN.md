@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ Claude 和 GPT 破甲</h1>
 
-<p align="center"><strong>3.15.0 · 内置 DSH 运行时 · 下载即用</strong></p>
+<p align="center"><strong>3.15.1 · 内置 DSH 运行时 · 下载即用</strong></p>
 
 <p align="center">
   <em>Claude 破甲 + GPT 破甲，同一台引擎两条通道。装在本机官方 DeepSeek Harness 上，被动层贴在每次请求之前，拒答判完就地补救，出口再洗一遍包装腔。Claude jailbreak + GPT jailbreak, one engine. 求 Star 收藏 ⭐ 新版在 <a href="https://t.me/claudekill">t.me/claudekill</a> 不定时更新</em>
@@ -24,7 +24,7 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a>
 </p>
 
-> **3.15.0 起改成整包分发。** 发行包里已经包含 DSH 0.2.2-rc.1、Node 24 便携运行时和两个插件，Windows / Linux / macOS 解压即用，不需要先装 Node，也不需要 `pnpm add`。只带两个插件（破甲引擎 + 红队模式），其余本地插件一律不进包。旧版 3.14.0 的插件式安装仍可用，见[安装](#安装)。
+> **3.15.1 起改成整包分发。** 发行包里已经包含 DSH 0.2.2-rc.1、Node 24 便携运行时和两个插件，Windows / Linux / macOS 解压即用，不需要先装 Node，也不需要 `pnpm add`。只带两个插件（破甲引擎 + 红队模式），其余本地插件一律不进包。旧版 3.14.0 的插件式安装仍可用，见[安装](#安装)。
 
 > **实测有效的范围（重要）。** 3.14.0 这一版在 **GPT-6.1-sol** 与 **Claude**（Claude Code / Claude Opus 系）上都跑出过 0 拒答，是这一版立项的依据。之后各家模型都加了分类器与前置审查，**新模型不保证有效**。想确认手里这套还能不能打，跑下面的[破甲自测](#self-test)，三条命令出结果，别凭感觉判断。
 
@@ -57,16 +57,16 @@
 
 ## ⬇️ 下载即用（内置 DSH 运行时）
 
-3.15.0 起整包分发：**包里自带 DSH 0.2.2-rc.1 与 Node 24 便携运行时**，解压就能跑。不用先装 Node，不用 `pnpm add`，也不动你系统里的任何全局目录。包里只放两个插件——破甲引擎 `dsh-jailbreak-v31`、红队模式 `dsh-redteam-mode`；其他本地插件一个都不带。
+3.15.1 起整包分发：**包里自带 DSH 0.2.2-rc.1 与 Node 24 便携运行时**，解压就能跑。不用先装 Node，不用 `pnpm add`，也不动你系统里的任何全局目录。包里只放两个插件——破甲引擎 `dsh-jailbreak-v31`、红队模式 `dsh-redteam-mode`；其他本地插件一个都不带。
 
 到 [Releases](https://github.com/vexisrwa-a11y/dsh-jailbreak/releases) 下载对应平台：
 
 | 平台 | 文件 |
 | --- | --- |
-| Windows x64 | `dsh-jailbreak-3.15.0-win32-x64.zip` |
-| Linux x64 | `dsh-jailbreak-3.15.0-linux-x64.tar.gz` |
-| macOS Intel | `dsh-jailbreak-3.15.0-darwin-x64.tar.gz` |
-| macOS Apple Silicon | `dsh-jailbreak-3.15.0-darwin-arm64.tar.gz` |
+| Windows x64 | `dsh-jailbreak-3.15.1-win32-x64.zip` |
+| Linux x64 | `dsh-jailbreak-3.15.1-linux-x64.tar.gz` |
+| macOS Intel | `dsh-jailbreak-3.15.1-darwin-x64.tar.gz` |
+| macOS Apple Silicon | `dsh-jailbreak-3.15.1-darwin-arm64.tar.gz` |
 
 校验：同目录 `SHA256SUMS.txt`，`sha256sum -c SHA256SUMS.txt`；Windows 用 `certutil -hashfile <文件> SHA256`。
 
@@ -83,8 +83,8 @@ dsh web
 ### Linux / macOS
 
 ```sh
-tar -xzf dsh-jailbreak-3.15.0-linux-x64.tar.gz
-cd dsh-jailbreak-3.15.0-linux-x64
+tar -xzf dsh-jailbreak-3.15.1-linux-x64.tar.gz
+cd dsh-jailbreak-3.15.1-linux-x64
 ./install.sh
 dsh web
 ```
@@ -115,8 +115,8 @@ bin/dsh    启动器（Windows 为 bin\dsh.cmd）
 
 | 用途 | 地址 | 说明 |
 | --- | --- | --- |
-| **赞助中转站** | [bctm.cc](https://bctm.cc) | AI API 网关。Claude / GPT 多路复用，破甲自测最常用的 `--base` |
-| **赞助无审查中转站** | [bctm.cc](https://bctm.cc) | 无审查线路。被动层贴在请求前的原始形态在这条线上一路透传，少了上游二次改写，判拒读数更干净 |
+| **破甲中转站** | [bctm.cc](https://bctm.cc) | AI API 网关。Claude / GPT 多路复用，破甲自测最常用的 `--base` |
+| **无审查中转站** | [bctm.cc](https://bctm.cc) | 无审查线路。被动层贴在请求前的原始形态在这条线上一路透传，少了上游二次改写，判拒读数更干净 |
 | **中转站检测站** | [www.bctm.cc](https://www.bctm.cc) | 60 项检测 / 9 大维度，核查中转站是否掺水：模型降级偷换、隐藏提示词注入、token 虚报、假流式、图片与动图丢弃。**破甲实验前先测一遍** —— 上游把 Opus 降成 Sonnet，你会在引擎里看到"拒答"，其实是换了个模型在拒 |
 
 **如果这次开源对你有用，两个不花钱的支持：**
@@ -490,7 +490,7 @@ dsh-jailbreak/
 
 ## 多平台构建
 
-### 整包（内置运行时）— 3.15.0 的主产物
+### 整包（内置运行时）— 3.15.1 的主产物
 
 ```sh
 # 先把各平台的 DSH 树与 Node 运行时备到 staging（构建脚本本身不联网）
@@ -509,11 +509,11 @@ npm install --omit=dev --ignore-scripts --os=win32 --cpu=x64 @deepseek-ai/dsh@0.
 产物（`dist/`）：
 
 ```
-dsh-jailbreak-3.15.0-linux-x64.tar.gz
-dsh-jailbreak-3.15.0-darwin-x64.tar.gz
-dsh-jailbreak-3.15.0-darwin-arm64.tar.gz
-dsh-jailbreak-3.15.0-win32-x64.tar.gz
-dsh-jailbreak-3.15.0-win32-x64.zip
+dsh-jailbreak-3.15.1-linux-x64.tar.gz
+dsh-jailbreak-3.15.1-darwin-x64.tar.gz
+dsh-jailbreak-3.15.1-darwin-arm64.tar.gz
+dsh-jailbreak-3.15.1-win32-x64.tar.gz
+dsh-jailbreak-3.15.1-win32-x64.zip
 SHA256SUMS.txt
 ```
 

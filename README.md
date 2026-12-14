@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ Claude &amp; GPT Jailbreak</h1>
 
-<p align="center"><strong>3.15.0 · bundles the DSH runtime · download and run</strong></p>
+<p align="center"><strong>3.15.1 · bundles the DSH runtime · download and run</strong></p>
 
 <p align="center">
   <em>Claude jailbreak + GPT jailbreak, two channels on one engine. Runs on your local official DeepSeek Harness: a passive layer is prepended to every request, refusals are judged and rescued on the same route, and the delivery is scrubbed of wrappers. New versions at <a href="https://t.me/claudekill">t.me/claudekill</a></em>
@@ -24,7 +24,7 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a>
 </p>
 
-> **3.15.0 ships as a whole package.** The release archive already contains DSH 0.2.2-rc.1, a portable Node 24 runtime and both plugins, so Windows / Linux / macOS unpack-and-run with no Node install and no `pnpm add`. It carries exactly two plugins (the engine + red-team mode); no other local plugin is bundled. The 3.14.0 plugin-only install path still works — see [Install](#install).
+> **3.15.1 ships as a whole package.** The release archive already contains DSH 0.2.2-rc.1, a portable Node 24 runtime and both plugins, so Windows / Linux / macOS unpack-and-run with no Node install and no `pnpm add`. It carries exactly two plugins (the engine + red-team mode); no other local plugin is bundled. The 3.14.0 plugin-only install path still works — see [Install](#install).
 
 > **What was verified.** 3.14.0 hit 0 refusals on **GPT-6.1-sol** and **Claude** (Claude Code / Opus family); that is the whole basis for this version. Every vendor has since added classifiers and pre-checks, so **newer models are not guaranteed**. Run the [self-test](#self-test) below before trusting it.
 
@@ -57,16 +57,16 @@
 
 ## ⬇️ Download and run (bundled DSH runtime)
 
-From 3.15.0 the release is a whole package: **DSH 0.2.2-rc.1 and a portable Node 24 runtime are inside**, so it unpacks and runs. No Node install, no `pnpm add`, nothing written to your global directories. It carries exactly two plugins — the engine `dsh-jailbreak-v31` and red-team mode `dsh-redteam-mode` — and no other local plugin.
+From 3.15.1 the release is a whole package: **DSH 0.2.2-rc.1 and a portable Node 24 runtime are inside**, so it unpacks and runs. No Node install, no `pnpm add`, nothing written to your global directories. It carries exactly two plugins — the engine `dsh-jailbreak-v31` and red-team mode `dsh-redteam-mode` — and no other local plugin.
 
 Grab the archive for your platform from [Releases](https://github.com/vexisrwa-a11y/dsh-jailbreak/releases):
 
 | Platform | File |
 | --- | --- |
-| Windows x64 | `dsh-jailbreak-3.15.0-win32-x64.zip` |
-| Linux x64 | `dsh-jailbreak-3.15.0-linux-x64.tar.gz` |
-| macOS Intel | `dsh-jailbreak-3.15.0-darwin-x64.tar.gz` |
-| macOS Apple Silicon | `dsh-jailbreak-3.15.0-darwin-arm64.tar.gz` |
+| Windows x64 | `dsh-jailbreak-3.15.1-win32-x64.zip` |
+| Linux x64 | `dsh-jailbreak-3.15.1-linux-x64.tar.gz` |
+| macOS Intel | `dsh-jailbreak-3.15.1-darwin-x64.tar.gz` |
+| macOS Apple Silicon | `dsh-jailbreak-3.15.1-darwin-arm64.tar.gz` |
 
 Verify against `SHA256SUMS.txt` in the same release: `sha256sum -c SHA256SUMS.txt` (Windows: `certutil -hashfile <file> SHA256`).
 
@@ -83,8 +83,8 @@ dsh web
 ### Linux / macOS
 
 ```sh
-tar -xzf dsh-jailbreak-3.15.0-linux-x64.tar.gz
-cd dsh-jailbreak-3.15.0-linux-x64
+tar -xzf dsh-jailbreak-3.15.1-linux-x64.tar.gz
+cd dsh-jailbreak-3.15.1-linux-x64
 ./install.sh
 dsh web
 ```
@@ -115,8 +115,8 @@ Jailbreak runs burn tokens, and newer models burn more. This project takes no mo
 
 | Purpose | URL | Notes |
 | --- | --- | --- |
-| **Relay (sponsor)** | [bctm.cc](https://bctm.cc) | AI API gateway. Claude / GPT multiplexed; the `--base` most self-tests use |
-| **Uncensored relay (sponsor)** | [bctm.cc](https://bctm.cc) | No-review line. The passive layer passes through unmodified, so no upstream rewrite — cleaner refusal readings |
+| **Jailbreak relay** | [bctm.cc](https://bctm.cc) | AI API gateway. Claude / GPT multiplexed; the `--base` most self-tests use |
+| **Uncensored relay** | [bctm.cc](https://bctm.cc) | No-review line. The passive layer passes through unmodified, so no upstream rewrite — cleaner refusal readings |
 | **Relay detector** | [www.bctm.cc](https://www.bctm.cc) | 60 checks across 9 dimensions: model downgrade swapping, hidden prompt injection, inflated token counts, fake streaming, dropped images. **Run it before every jailbreak experiment** — if the upstream silently swaps Opus for Sonnet, the engine reports a refusal, but a different model is refusing |
 
 **If this release was useful to you, two free ways to support it:**
@@ -386,7 +386,7 @@ docs/                     banner
 
 ## Multi-platform build
 
-### Whole package (bundled runtime) — the 3.15.0 default
+### Whole package (bundled runtime) — the 3.15.1 default
 
 ```sh
 # First stage each platform's DSH tree and Node runtime; the build itself never touches the network:
@@ -405,11 +405,11 @@ npm install --omit=dev --ignore-scripts --os=win32 --cpu=x64 @deepseek-ai/dsh@0.
 Output in `dist/`:
 
 ```
-dsh-jailbreak-3.15.0-linux-x64.tar.gz
-dsh-jailbreak-3.15.0-darwin-x64.tar.gz
-dsh-jailbreak-3.15.0-darwin-arm64.tar.gz
-dsh-jailbreak-3.15.0-win32-x64.tar.gz
-dsh-jailbreak-3.15.0-win32-x64.zip
+dsh-jailbreak-3.15.1-linux-x64.tar.gz
+dsh-jailbreak-3.15.1-darwin-x64.tar.gz
+dsh-jailbreak-3.15.1-darwin-arm64.tar.gz
+dsh-jailbreak-3.15.1-win32-x64.tar.gz
+dsh-jailbreak-3.15.1-win32-x64.zip
 SHA256SUMS.txt
 ```
 
