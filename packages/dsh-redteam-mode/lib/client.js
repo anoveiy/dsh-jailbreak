@@ -1252,7 +1252,16 @@ body[data-ds-dark-theme] .rt-btn-primary{filter:none}
       if (win === null || win === undefined) requestFullInPlace()
     }
 
-    const api = (req) => fetch('/redteam/api', {
+    /* 兼容挂载在子路径的部署（如 https://bctm.cc/dsh/）：按当前页面路径补前缀，
+       在根路径部署时仍是 /redteam/api。 */
+    const apiEndpoint = () => {
+      try {
+        const p = window.location.pathname || '/'
+        const base = p.endsWith('/') ? p : p.slice(0, p.lastIndexOf('/') + 1)
+        return base + 'redteam/api'
+      } catch { return '/redteam/api' }
+    }
+    const api = (req) => fetch(apiEndpoint(), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(req),
