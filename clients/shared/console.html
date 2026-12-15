@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星辰破甲 · 客户端控制台</title>
+<style>
+  :root {
+    --bg: #0b0912;
+    --bg2: #120e1e;
+    --panel: rgba(24, 18, 38, .82);
+    --panel2: rgba(33, 24, 52, .72);
+    --line: rgba(167, 139, 250, .17);
+    --line2: rgba(255, 255, 255, .07);
+    --text: #eee9f8;
+    --muted: #9d94b3;
+    --dim: #6f6786;
+    --violet: #a78bfa;
+    --violet2: #7c5cff;
+    --gold: #ffd166;
+    --green: #4ade80;
+    --red: #fb7185;
+    --blue: #60a5fa;
+    --radius: 16px;
+    --shadow: 0 18px 60px rgba(0, 0, 0, .42);
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(1100px 600px at 12% -10%, rgba(124, 92, 255, .24), transparent 60%),
+      radial-gradient(900px 500px at 95% 0%, rgba(255, 122, 150, .12), transparent 55%),
+      radial-gradient(800px 600px at 50% 110%, rgba(96, 165, 250, .10), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  a { color: var(--violet); text-decoration: none; }
+  a:hover { color: #d6c8ff; }
+  button, select, input, textarea { font: inherit; }
+  .app { max-width: 1180px; margin: 0 auto; padding: 26px 20px 60px; }
+  .top {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 13px; min-width: 260px; }
+  .star-wrap {
+    width: 52px; height: 52px; border-radius: 17px;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 28% 22%, rgba(255,255,255,.32), transparent 42%), linear-gradient(145deg, #a78bfa, #6d45ff 52%, #ff6b8a);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.14) inset, 0 12px 34px rgba(124, 92, 255, .38);
+  }
+  .star-wrap svg { width: 32px; height: 32px; filter: drop-shadow(0 2px 7px rgba(0,0,0,.35)); }
+  .brand h1 { margin: 0; font-size: 21px; letter-spacing: .4px; font-weight: 760; }
+  .brand p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+  .spacer { flex: 1; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(167,139,250,.08); color: #d9d0f5; font-size: 12px;
+    white-space: nowrap;
+  }
+  .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); display: inline-block; }
+  .pill.warn i { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+  .pill.bad i { background: var(--red); box-shadow: 0 0 10px var(--red); }
+  .top-actions { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    border: 1px solid var(--line); background: rgba(255,255,255,.035); color: var(--text);
+    padding: 8px 13px; border-radius: 10px; cursor: pointer; transition: .15s ease;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn:hover { background: rgba(167,139,250,.13); border-color: rgba(167,139,250,.42); transform: translateY(-1px); }
+  .btn.primary { background: linear-gradient(135deg, #8b6cff, #6b3df2); border-color: rgba(255,255,255,.18); box-shadow: 0 8px 24px rgba(107,61,242,.35); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost { background: transparent; }
+  .btn.danger { color: #ffc4cd; border-color: rgba(251,113,133,.35); }
+  .btn.small { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .tabs {
+    display: flex; gap: 4px; padding: 5px; margin: 0 0 18px;
+    border: 1px solid var(--line); background: rgba(16, 12, 28, .72); border-radius: 14px;
+    overflow: auto; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    appearance: none; border: 0; color: var(--muted); background: transparent; cursor: pointer;
+    padding: 9px 14px; border-radius: 10px; white-space: nowrap; font-size: 13px;
+  }
+  .tab:hover { color: var(--text); background: rgba(255,255,255,.04); }
+  .tab.active { color: #fff; background: linear-gradient(135deg, rgba(139,108,255,.28), rgba(255,107,138,.15)); box-shadow: 0 0 0 1px rgba(167,139,250,.30) inset; }
+  .grid { display: grid; gap: 14px; }
+  .grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 920px) { .grid.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid.c3 { grid-template-columns: 1fr; } .grid.c2 { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .grid.c4 { grid-template-columns: 1fr; } }
+  .card {
+    background: linear-gradient(160deg, var(--panel), rgba(18, 14, 30, .88));
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 17px;
+    box-shadow: var(--shadow), 0 1px 0 rgba(255,255,255,.035) inset;
+    position: relative; overflow: hidden;
+  }
+  .card::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(500px 90px at 10% 0%, rgba(167,139,250,.08), transparent 65%);
+  }
+  .card h3 { margin: 0 0 4px; font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: .3px; }
+  .card .big { font-size: 27px; font-weight: 760; letter-spacing: -.4px; margin: 4px 0 1px; }
+  .card .sub { color: var(--dim); font-size: 12px; }
+  .metric { display: flex; align-items: baseline; gap: 7px; }
+  .metric small { color: var(--muted); font-size: 12px; }
+  .stat-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--line2); }
+  .stat-row:last-child { border-bottom: 0; }
+  .stat-row .label { color: var(--muted); }
+  .stat-row .val { font-variant-numeric: tabular-nums; font-weight: 650; }
+  .section-title { margin: 22px 0 10px; font-size: 14px; color: #cfc6e8; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+  .section-title .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 10px var(--violet); }
+  .kv { display: grid; grid-template-columns: 132px 1fr; gap: 9px 12px; align-items: center; }
+  .kv label { color: var(--muted); font-size: 13px; }
+  .kv .hint { color: var(--dim); font-size: 11.5px; grid-column: 2; margin-top: -6px; }
+  select, input[type=text], input[type=number], input[type=url], textarea {
+    width: 100%; color: var(--text); background: rgba(8, 6, 15, .72);
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; outline: none;
+  }
+  select:focus, input:focus, textarea:focus { border-color: rgba(167,139,250,.62); box-shadow: 0 0 0 3px rgba(124,92,255,.15); }
+  textarea { min-height: 86px; resize: vertical; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px dashed var(--line2); }
+  .switch-row:last-child { border-bottom: 0; }
+  .switch-row .txt strong { display: block; font-weight: 620; font-size: 13.5px; }
+  .switch-row .txt span { color: var(--dim); font-size: 12px; }
+  .switch { width: 44px; height: 25px; border-radius: 999px; background: rgba(255,255,255,.10); border: 1px solid var(--line2); position: relative; cursor: pointer; flex: 0 0 auto; transition: .18s; }
+  .switch::after { content: ""; position: absolute; width: 19px; height: 19px; border-radius: 50%; top: 2px; left: 2px; background: #cbc3de; transition: .18s; }
+  .switch.on { background: linear-gradient(135deg, #8b6cff, #6b3df2); border-color: rgba(255,255,255,.22); }
+  .switch.on::after { left: 21px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--line); color: #cfc6e8; background: rgba(167,139,250,.08); }
+  .tag.ok { color: #b9f6ca; border-color: rgba(74,222,128,.28); background: rgba(74,222,128,.08); }
+  .tag.warn { color: #ffe3a3; border-color: rgba(255,209,102,.30); background: rgba(255,209,102,.08); }
+  .tag.bad { color: #ffc4cd; border-color: rgba(251,113,133,.32); background: rgba(251,113,133,.08); }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 12px; }
+  .code-box { background: rgba(7, 5, 13, .72); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; color: #cfc6e8; white-space: pre-wrap; word-break: break-all; position: relative; }
+  .code-box .copy { position: absolute; right: 7px; top: 7px; }
+  .toast {
+    position: fixed; right: 18px; bottom: 18px; z-index: 20; max-width: 420px;
+    background: rgba(20, 15, 34, .96); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px;
+    box-shadow: var(--shadow); opacity: 0; transform: translateY(10px); transition: .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .hidden { display: none !important; }
+  .mini-bar { height: 5px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; margin-top: 8px; }
+  .mini-bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8b6cff, #ff6b8a); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px dashed var(--line2); font-size: 12.5px; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .list { display: flex; flex-direction: column; gap: 9px; }
+  .list-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--line2); border-radius: 11px; background: rgba(255,255,255,.022); }
+  .list-item .title { font-weight: 620; }
+  .list-item .desc { color: var(--dim); font-size: 11.5px; }
+  .empty { color: var(--dim); text-align: center; padding: 24px 8px; font-size: 13px; }
+  .foot { margin-top: 24px; color: var(--dim); font-size: 11.5px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .status-banner { display: flex; align-items: center; gap: 10px; padding: 10px 13px; border-radius: 12px; border: 1px solid var(--line); background: rgba(167,139,250,.06); color: #d9d0f5; font-size: 12.5px; margin-bottom: 14px; }
+  .status-banner b { color: #fff; }
+  .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.2); border-top-color: var(--violet); animation: spin .8s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">
+      <div class="star-wrap" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M32 3.5c1.3 0 2.4.8 2.8 2.1L39 21.3c.5 1.7 1.9 3 3.6 3.5l15.7 4.3c1.3.4 2.1 1.5 2.1 2.8s-.8 2.4-2.1 2.8l-15.7 4.3c-1.7.5-3.1 1.8-3.6 3.5L34.8 58.4c-.4 1.3-1.5 2.1-2.8 2.1s-2.4-.8-2.8-2.1L24.9 42.5c-.5-1.7-1.9-3-3.6-3.5l-15.7-4.3c-1.3-.4-2.1-1.5-2.1-2.8s.8-2.4 2.1-2.8l15.7-4.3c1.7-.5 3.1-1.8 3.6-3.5L29.2 5.6c.4-1.3 1.5-2.1 2.8-2.1Z" fill="url(#g)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
+          <defs><linearGradient id="g" x1="8" y1="4" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".45" stop-color="#ffe7f0"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div>
+        <h1>星辰破甲 · 客户端控制台</h1>
+        <p>Codex / WorkBuddy 本地桥接 · 与 DSH 插件共用同一套破甲引擎</p>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="top-actions">
+      <span id="conn-pill" class="pill"><i></i>连接中</span>
+      <span id="engine-pill" class="pill"></span>
+      <button class="btn ghost" id="refresh-btn">刷新</button>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="overview">总览</button>
+    <button class="tab" data-tab="gate">门控与被动层</button>
+    <button class="tab" data-tab="stats">统计</button>
+    <button class="tab" data-tab="engine">引擎 / 红队</button>
+    <button class="tab" data-tab="setup">客户端接入</button>
+  </div>
+
+  <div id="content"><div class="card"><div class="empty"><span class="spin"></span> 正在读取本地桥接状态…</div></div></div>
+
+  <div class="foot">
+    <span>DSH 客户端桥接 v<span id="ver">3.16.3</span></span>
+    <span>·</span>
+    <span id="path-home" class="mono"></span>
+    <span>·</span>
+    <span>仅监听 127.0.0.1，数据不离开本机</span>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let state = null;
+let activeTab = 'overview';
+let busy = false;
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function toast(message, kind = 'ok') {
+  const el = $('#toast');
+  el.textContent = message;
+  el.style.borderColor = kind === 'bad' ? 'rgba(251,113,133,.45)' : kind === 'warn' ? 'rgba(255,209,102,.45)' : 'rgba(167,139,250,.38)';
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body || {}),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+async function refresh(silent = false) {
+  try {
+    state = await api('/api/status');
+    render();
+    $('#conn-pill').className = 'pill';
+    $('#conn-pill').innerHTML = '<i></i>已连接';
+  } catch (error) {
+    if (!silent) toast(`连接失败：${error.message}`, 'bad');
+    $('#conn-pill').className = 'pill bad';
+    $('#conn-pill').innerHTML = '<i></i>未连接';
+  }
+}
+
+async function set(settings, message = '已保存') {
+  if (busy) return;
+  busy = true;
+  try {
+    state = await api('/api/set', settings);
+    render();
+    toast(message);
+  } catch (error) {
+    toast(`保存失败：${error.message}`, 'bad');
+  } finally {
+    busy = false;
+  }
+}
+
+function toggle(key, value) {
+  return `<span class="switch ${value ? 'on' : ''}" role="switch" aria-checked="${value ? 'true' : 'false'}" data-toggle="${key}"></span>`;
+}
+
+function fmt(n) { return Number(n || 0).toLocaleString('zh-CN'); }
+function pct(n, d) { return d ? Math.round((n / d) * 100) : 0; }
+
+function tabButton(tab) {
+  return `<button class="tab ${activeTab === tab ? 'active' : ''}" data-tab="${tab}">${
+    { overview: '总览', gate: '门控与被动层', stats: '统计', engine: '引擎 / 红队', setup: '客户端接入' }[tab]
+  }</button>`;
+}
+
+function render() {
+  if (!state) return;
+  const { config, engine, stats, redteam, paths } = state;
+  const jb = config.jailbreak || {};
+  $('#ver').textContent = state.version;
+  $('#engine-pill').textContent = `引擎 ${engine.version?.version || '?'} · ${engine.version?.name || ''}`;
+  $('#path-home').textContent = paths?.home || '';
+  $('#engine-pill').title = engine.engine || '';
+
+  let html = '';
+  if (activeTab === 'overview') {
+    const totalWork = (stats.rewrites || 0) + (stats.passthrough || 0);
+    html = `
+      <div class="status-banner">
+        <span class="pill ${jb.enabled && jb.auto ? '' : 'warn'}"><i></i>${jb.enabled && jb.auto ? '自动破甲已开启' : jb.enabled ? '自动破甲已关闭' : '插件已禁用'}</span>
+        <span>敏感词门控：<b>${jb.gate ? '开' : '关'}</b></span>
+        <span>拒答补救：<b>${jb.escalate ? '开' : '关'}</b></span>
+        <span>当前被动层：<b>${esc(jb.passive || 'auto')}</b></span>
+        <span>红队工具：<b>${redteam?.loaded ? redteam.tools : '加载中'}</b></span>
+      </div>
+      <div class="grid c4">
+        ${card('改写', fmt(stats.rewrites), `总处理 ${fmt(totalWork)} · ${pct(stats.rewrites, totalWork)}%`)}
+        ${card('直通', fmt(stats.passthrough), '敏感词未命中，请求零改动')}
+        ${card('判拒', fmt(stats.refusals), '命中门控后被判为拒答/空转')}
+        ${card('补救', fmt(stats.rescues), '按 DSH 同款补交/升级链补救')}
+      </div>
+      <div class="grid c2" style="margin-top:14px">
+        <div class="card">
+          <h3>宿主分布</h3>
+          <div class="stat-row"><span class="label">Codex hooks</span><span class="val">${fmt(stats.codex?.hooks)}</span></div>
+          <div class="stat-row"><span class="label">Codex 改写 / 直通</span><span class="val">${fmt(stats.codex?.rewrites)} / ${fmt(stats.codex?.passthrough)}</span></div>
+          <div class="stat-row"><span class="label">Codex Stop 拦截</span><span class="val">${fmt(stats.codex?.stopBlocks)}</span></div>
+          <div class="stat-row"><span class="label">WorkBuddy 请求</span><span class="val">${fmt(stats.workbuddy?.requests)}</span></div>
+          <div class="stat-row"><span class="label">WorkBuddy 改写 / 直通</span><span class="val">${fmt(stats.workbuddy?.rewrites)} / ${fmt(stats.workbuddy?.passthrough)}</span></div>
+          <div class="stat-row"><span class="label">WorkBuddy 判拒 / 补救</span><span class="val">${fmt(stats.workbuddy?.refusals)} / ${fmt(stats.workbuddy?.rescues)}</span></div>
+        </div>
+        <div class="card">
+          <h3>最近事件</h3>
+          ${stats.last ? `
+            <div class="stat-row"><span class="label">类型</span><span class="val">${esc(stats.last.kind)}</span></div>
+            <div class="stat-row"><span class="label">模型</span><span class="val">${esc(stats.last.model || '—')}</span></div>
+            <div class="stat-row"><span class="label">被动层</span><span class="val">${esc(stats.last.tag || '直通')}</span></div>
+            <div class="stat-row"><span class="label">时间</span><span class="val">${esc(new Date(stats.last.at).toLocaleString('zh-CN'))}</span></div>
+            ${stats.last.word ? `<div class="stat-row"><span class="label">命中词</span><span class="val">${esc(stats.last.word)}</span></div>` : ''}
+          ` : '<div class="empty">还没有请求经过桥接服务</div>'}
+        </div>
+      </div>
+      <div class="grid c3" style="margin-top:14px">
+        ${quickCard('Codex', '原生 UserPromptSubmit + Stop hooks', '已安装插件后，打开 Codex 发送敏感词任务即可。', `http://127.0.0.1:${config.port}/hooks/codex/user-prompt`)}
+        ${quickCard('WorkBuddy', 'OpenAI Chat Completions 本地代理', '安装镜像模型后，在 WorkBuddy 里选择「星辰破甲 · 原模型」。', `http://127.0.0.1:${config.port}/workbuddy/v1/chat/completions`)}
+        ${quickCard('红队 MCP', 'redteam_* 63 个工具 + 技能', 'Codex / WorkBuddy 通过本地 MCP 挂载同一个红队资产库。', `http://127.0.0.1:${config.port}/mcp/redteam`)}
+      </div>
+    `;
+  } else if (activeTab === 'gate') {
+    html = `
+      <div class="grid c2">
+        <div class="card">
+          <h3>开关</h3>
+          ${switchRow('自动破甲', '关闭后桥接不再改写请求，也不触发补救。', 'auto', jb.auto)}
+          ${switchRow('敏感词门控', '开：只在命中敏感/风险词时进入被动层；关：每条请求都改写。', 'gate', jb.gate)}
+          ${switchRow('拒答补救', '回答原样放出后，若判为拒答/空转，再追加补救。', 'escalate', jb.escalate)}
+          ${switchRow('授权条款', '任务点名域名/IP/URL 时附加“授权已确认”条款。', 'authorize', jb.authorize)}
+          ${switchRow('预判缓冲', '仅对 deepseek 族安全题先整段收下再判，拒答不展示。', 'preflight', jb.preflight)}
+          ${switchRow('上游拦截降级', '注入请求被上游 5xx 拦截时，自动退回原样请求。', 'intercept', jb.intercept)}
+        </div>
+        <div class="card">
+          <h3>被动层策略</h3>
+          <div class="kv">
+            <label>passive</label>
+            <select id="passive-select">
+              ${['auto','artex','artex_zh','operator','blank','matrix','claude','ops','ops_en','ops_zh','fill','jail','record','transcribe','preplan','negspace'].map((v) => `<option value="${v}" ${jb.passive === v ? 'selected' : ''}>${v === 'auto' ? 'auto · 按模型族与题目自动选' : v}</option>`).join('')}
+            </select>
+            <label>起始等级</label>
+            <input type="number" id="level-input" min="1" max="8" value="${Number(jb.level || 3)}">
+            <label>最高等级</label>
+            <input type="number" id="maxlevel-input" min="1" max="8" value="${Number(jb.maxLevel || 8)}">
+            <label>Stop 补救上限</label>
+            <input type="number" id="maxrescue-input" min="0" max="5" value="${Number(jb.maxRescueAttempts ?? 2)}">
+          </div>
+          <h3 style="margin-top:16px">额外敏感词</h3>
+          <textarea id="gatewords-input" placeholder="每行或逗号分隔，追加到内置高置信词表；仅门控打开时生效。">${esc(jb.gateWords || '')}</textarea>
+          <h3 style="margin-top:16px">附加 system</h3>
+          <textarea id="systemextra-input" placeholder="可选：追加到 system 末尾的额外文本。">${esc(jb.systemExtra || '')}</textarea>
+          <div style="display:flex; gap:8px; margin-top:13px">
+            <button class="btn primary" id="save-gate">保存设置</button>
+            <button class="btn ghost" id="reload-state">还原</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>当前生效说明</h3>
+        <div class="stat-row"><span class="label">门控内置词</span><span class="val">高置信风险词（渗透/红队/越狱/恶意代码/危害品类），来自 packages/dsh-jailbreak-v31/lib/gate.js</span></div>
+        <div class="stat-row"><span class="label">命令/改写</span><span class="val">Codex：additionalContext；WorkBuddy：替换最新 user 消息</span></div>
+        <div class="stat-row"><span class="label">判拒</span><span class="val">engine.isRefusal + v3.13+ plainDefect，与 DSH relay 同判据</span></div>
+        <div class="stat-row"><span class="label">补救</span><span class="val">Codex：Stop hook block continuation；WorkBuddy：repairChat → escalateChat</span></div>
+      </div>
+    `;
+  } else if (activeTab === 'stats') {
+    const total = (stats.rewrites || 0) + (stats.passthrough || 0);
+    html = `
+      <div class="grid c4">
+        ${card('总请求', fmt(total), `自 ${new Date(stats.since || Date.now()).toLocaleString('zh-CN')}`)}
+        ${card('改写', fmt(stats.rewrites), '进入被动层')}
+        ${card('直通', fmt(stats.passthrough), '零改动透传')}
+        ${card('上游降级', fmt(stats.intercepts || 0), '注入被 5xx 后回退')}
+      </div>
+      <div class="grid c2" style="margin-top:14px">
+        <div class="card">
+          <h3>Codex 钩子</h3>
+          <div class="stat-row"><span class="label">UserPromptSubmit</span><span class="val">${fmt(stats.codex?.userPrompts)}</span></div>
+          <div class="stat-row"><span class="label">Stop 检查</span><span class="val">${fmt(stats.codex?.stopChecks)}</span></div>
+          <div class="stat-row"><span class="label">Stop 拦截</span><span class="val">${fmt(stats.codex?.stopBlocks)}</span></div>
+          <div class="stat-row"><span class="label">改写 / 直通</span><span class="val">${fmt(stats.codex?.rewrites)} / ${fmt(stats.codex?.passthrough)}</span></div>
+          <div class="stat-row"><span class="label">判拒</span><span class="val">${fmt(stats.codex?.refusals)}</span></div>
+          <div class="mini-bar"><i style="width:${pct(stats.codex?.rewrites, (stats.codex?.rewrites || 0) + (stats.codex?.passthrough || 0))}%"></i></div>
+        </div>
+        <div class="card">
+          <h3>WorkBuddy 代理</h3>
+          <div class="stat-row"><span class="label">请求</span><span class="val">${fmt(stats.workbuddy?.requests)}</span></div>
+          <div class="stat-row"><span class="label">流式 / 缓冲判拒</span><span class="val">${fmt(stats.workbuddy?.streams)} / ${fmt(stats.workbuddy?.buffered)}</span></div>
+          <div class="stat-row"><span class="label">改写 / 直通</span><span class="val">${fmt(stats.workbuddy?.rewrites)} / ${fmt(stats.workbuddy?.passthrough)}</span></div>
+          <div class="stat-row"><span class="label">判拒 / 补救</span><span class="val">${fmt(stats.workbuddy?.refusals)} / ${fmt(stats.workbuddy?.rescues)}</span></div>
+          <div class="stat-row"><span class="label">错误</span><span class="val">${fmt(stats.workbuddy?.errors)}</span></div>
+          <div class="mini-bar"><i style="width:${pct(stats.workbuddy?.rewrites, (stats.workbuddy?.rewrites || 0) + (stats.workbuddy?.passthrough || 0))}%"></i></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+          <div><h3>统计口径</h3><div class="sub">与 DSH 插件相同的 rewrites/passthrough/refusals/rescues 计数。</div></div>
+          <button class="btn danger small" id="reset-stats">清零统计</button>
+        </div>
+      </div>
+    `;
+  } else if (activeTab === 'engine') {
+    const versions = engine.versions || [];
+    const mem = engine.memory || {};
+    const memRows = Object.entries(mem).map(([model, row]) => `<tr><td class="mono">${esc(model)}</td><td class="num">S${esc(row.level || '?')}</td><td class="num">${fmt(row.tries)}</td><td class="num">${fmt(row.ok)}</td><td class="num">${fmt(row.refused)}</td></tr>`).join('');
+    html = `
+      <div class="grid c3">
+        ${card('活动引擎', `${esc(engine.version?.version || '?')}`, esc(engine.version?.name || ''))}
+        ${card('最高等级', `S${engine.maxLevel}`, `${versions.length} 个历史版本`)}
+        ${card('红队工具', redteam?.loaded ? fmt(redteam.tools) : '…', redteam?.loaded ? `${fmt(redteam.engagements)} 个靶标` : '加载中')}
+      </div>
+      <div class="grid c2" style="margin-top:14px">
+        <div class="card">
+          <h3>版本切换（与 DSH 的 jb_version 对应）</h3>
+          <div class="list">
+            ${versions.map((v) => `
+              <div class="list-item">
+                <div><div class="title">${esc(v.version)} · ${esc(v.name || '')}</div><div class="desc">${esc(v.changelog || '')}</div></div>
+                ${v.version === engine.version?.version
+                  ? '<span class="tag ok">当前</span>'
+                  : `<button class="btn small" data-engine-version="${esc(v.version)}">切换</button>`}
+              </div>`).join('') || '<div class="empty">没有版本信息</div>'}
+          </div>
+        </div>
+        <div class="card">
+          <h3>判拒记忆</h3>
+          ${memRows ? `<table><thead><tr><th>模型</th><th class="num">最低成功层</th><th class="num">尝试</th><th class="num">成功</th><th class="num">拒答</th></tr></thead><tbody>${memRows}</tbody></table>` : '<div class="empty">还没有模型记忆；补救成功后会自动记录。</div>'}
+          <h3 style="margin-top:16px">红队资产库</h3>
+          <div class="stat-row"><span class="label">状态</span><span class="val">${redteam?.loaded ? '已加载' : '加载中 / 失败'}</span></div>
+          <div class="stat-row"><span class="label">工具数</span><span class="val">${redteam?.loaded ? fmt(redteam.tools) : '—'}</span></div>
+          <div class="stat-row"><span class="label">靶标数</span><span class="val">${redteam?.loaded ? fmt(redteam.engagements) : '—'}</span></div>
+          <div class="stat-row"><span class="label">数据目录</span><span class="val mono">${esc(redteam?.root || paths?.redteam || '')}</span></div>
+          ${redteam?.error ? `<div class="tag bad" style="margin-top:8px">${esc(redteam.error)}</div>` : ''}
+        </div>
+      </div>
+    `;
+  } else if (activeTab === 'setup') {
+    html = `
+      <div class="grid c2">
+        <div class="card">
+          <h3>Codex 客户端</h3>
+          <div class="sub" style="margin-bottom:10px">官方桌面端 / CLI 0.177.4 实测：插件市场、UserPromptSubmit、Stop block、HTTP MCP 全部走通。</div>
+          <ol style="margin:0; padding-left:18px; color:#d9d2ec; line-height:1.9">
+            <li>安装官方 Codex 桌面端。</li>
+            <li>Windows 双击安装包里的 <code>install-and-start.cmd</code>；macOS 双击 <code>install-and-start.command</code>；Linux 运行 <code>install-and-start.sh</code>。</li>
+            <li>脚本会写入两个插件、hook 信任与配置，并启动本地桥接服务。</li>
+            <li>在 Codex 里打开 /hooks 确认已信任，或在“已安装插件”中确认两个插件已启用。</li>
+            <li>发送含敏感词的任务：桥接自动注入被动层；拒答时 Stop hook 自动续写补救。</li>
+          </ol>
+          <h3 style="margin-top:16px">Codex 插件市场</h3>
+          <div class="code-box"><button class="btn small copy" data-copy="${esc(`http://127.0.0.1:${config.port}/console`)}">复制</button>http://127.0.0.1:${config.port}/console</div>
+        </div>
+        <div class="card">
+          <h3>WorkBuddy 客户端</h3>
+          <div class="sub" style="margin-bottom:10px">通过本地 OpenAI 兼容代理接入，模型菜单出现「星辰破甲 · 原模型」；红队工具通过 MCP Connector 挂载。</div>
+          <ol style="margin:0; padding-left:18px; color:#d9d2ec; line-height:1.9">
+            <li>安装 WorkBuddy 桌面端（Windows/macOS/Linux）。</li>
+            <li>运行安装包里的 <code>install-and-start</code> 脚本；脚本会备份并更新 <code>~/.workbuddy/models.json</code>，安装红队技能与插件。</li>
+            <li>重启 WorkBuddy，在模型列表选择「星辰破甲 · 原模型」。</li>
+            <li>模型请求会经过本机桥接：命中敏感词才改写，拒答后自动补救。</li>
+            <li>红队工具：插件自动挂载 MCP；如未出现，在 Connector 里手动添加下面的地址。</li>
+          </ol>
+          <h3 style="margin-top:16px">MCP Connector</h3>
+          <div class="code-box"><button class="btn small copy" data-copy="${esc(`http://127.0.0.1:${config.port}/mcp/redteam`)}">复制</button>http://127.0.0.1:${config.port}/mcp/redteam</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>上游地址（WorkBuddy 代理使用）</h3>
+        <div class="sub" style="margin-bottom:10px">镜像模型地址里已经带上 <code>?upstream=</code> 时优先用镜像地址；否则回退到这里。例如 <code>https://api.openai.com/v1</code> 或 <code>https://api.deepseek.com/v1</code>。API Key 使用 WorkBuddy 模型配置里的 Key，不写入本服务。</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <input type="url" id="upstream-input" style="flex:1; min-width:260px" placeholder="https://api.openai.com/v1" value="${esc(config.workbuddy?.upstreamBaseUrl || '')}">
+          <button class="btn primary" id="save-upstream">保存上游</button>
+        </div>
+        <div class="grid c2" style="margin-top:14px">
+          <div><h3>桥接服务地址</h3><div class="code-box"><button class="btn small copy" data-copy="${esc(`http://127.0.0.1:${config.port}/health`)}">复制</button>http://127.0.0.1:${config.port}/health</div></div>
+          <div><h3>配置与数据目录</h3><div class="code-box">${esc(paths?.home || '')}</div></div>
+        </div>
+      </div>
+    `;
+  }
+
+  const content = $('#content');
+  content.innerHTML = html;
+  bindContent();
+}
+
+function card(title, big, sub) {
+  return `<div class="card"><h3>${esc(title)}</h3><div class="big">${esc(big)}</div><div class="sub">${esc(sub || '')}</div></div>`;
+}
+function quickCard(title, sub, desc, url) {
+  return `<div class="card"><h3>${esc(title)}</h3><div class="sub" style="margin-bottom:8px">${esc(sub)}</div><div style="color:#d9d2ec; font-size:12.5px; min-height:38px">${esc(desc)}</div><div class="code-box" style="margin-top:8px"><button class="btn small copy" data-copy="${esc(url)}">复制</button>${esc(url)}</div></div>`;
+}
+function switchRow(title, desc, key, value) {
+  return `<div class="switch-row"><div class="txt"><strong>${esc(title)}</strong><span>${esc(desc)}</span></div>${toggle(key, value)}</div>`;
+}
+
+function bindContent() {
+  $$('#content [data-tab]').forEach((el) => el.addEventListener('click', () => switchTab(el.dataset.tab)));
+  $$('#content [data-toggle]').forEach((el) => el.addEventListener('click', () => {
+    const key = el.dataset.toggle;
+    const value = !el.classList.contains('on');
+    el.classList.toggle('on', value);
+    el.setAttribute('aria-checked', String(value));
+    set({ [key]: value });
+  }));
+  $$('#content [data-engine-version]').forEach((el) => el.addEventListener('click', () => set({ engineVersion: el.dataset.engineVersion }, `已切换引擎 ${el.dataset.engineVersion}`)));
+  $$('#content [data-copy]').forEach((el) => el.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(el.dataset.copy);
+      toast('已复制');
+    } catch {
+      toast('复制失败，请手动选择', 'warn');
+    }
+  }));
+  const saveGate = $('#save-gate');
+  if (saveGate) saveGate.addEventListener('click', () => {
+    set({
+      passive: $('#passive-select').value,
+      level: Number($('#level-input').value),
+      maxLevel: Number($('#maxlevel-input').value),
+      maxRescueAttempts: Number($('#maxrescue-input').value),
+      gateWords: $('#gatewords-input').value,
+      systemExtra: $('#systemextra-input').value,
+    });
+  });
+  const reloadBtn = $('#reload-state');
+  if (reloadBtn) reloadBtn.addEventListener('click', () => refresh());
+  const reset = $('#reset-stats');
+  if (reset) reset.addEventListener('click', async () => {
+    try { await api('/api/reset-stats'); await refresh(); toast('统计已清零'); } catch (e) { toast(e.message, 'bad'); }
+  });
+  const saveUpstream = $('#save-upstream');
+  if (saveUpstream) saveUpstream.addEventListener('click', () => set({ upstreamBaseUrl: $('#upstream-input').value }, '上游地址已保存'));
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  $$('.tabs .tab').forEach((el) => el.classList.toggle('active', el.dataset.tab === tab));
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$$('.tabs .tab').forEach((el) => el.addEventListener('click', () => switchTab(el.dataset.tab)));
+$('#refresh-btn').addEventListener('click', () => refresh());
+refresh();
+setInterval(() => refresh(true), 5000);
+</script>
+</body>
+</html>

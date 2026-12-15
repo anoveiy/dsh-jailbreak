@@ -120,6 +120,21 @@ Each pack contains both plugins and a one-step installer. Install the official a
 
 The plugin code is the same as the portable packages, so the keyword gate, passive layer, rescue chain, console and `jb_*` tools behave identically. The official client itself is not included. The release is built against DSH 0.3.0-rc.2 / Node 24.22.3.
 
+### Clients (DSH / Codex / WorkBuddy, three platforms)
+
+Since 3.16.3 the same release also ships **Codex and WorkBuddy client packs for Windows, macOS and Linux**, alongside the DSH Desktop/portable packages. All three clients share the exact `packages/` engine — the keyword gate, passive layer, refusal classifier and rescue chain are **not reimplemented** — and each exposes the local console at <http://127.0.0.1:8790/console>.
+
+| Client | Windows x64 | macOS (Apple Silicon / Intel) | Linux x64 |
+| --- | --- | --- | --- |
+| DSH official Desktop | `dsh-jailbreak-3.16.3-desktop-windows-x64.zip` | `dsh-jailbreak-3.16.3-desktop-macos.tar.gz` | no official Linux desktop; use the portable package below |
+| DSH portable (`dsh web`) | `dsh-jailbreak-3.16.3-win32-x64.zip` / `.tar.gz` | `dsh-jailbreak-3.16.3-darwin-arm64.tar.gz` / `-darwin-x64.tar.gz` | `dsh-jailbreak-3.16.3-linux-x64.tar.gz` |
+| Codex Desktop / CLI | `dsh-jailbreak-3.16.3-codex-windows-x64.zip` | `dsh-jailbreak-3.16.3-codex-macos-universal.tar.gz` | `dsh-jailbreak-3.16.3-codex-linux-x64.tar.gz` |
+| WorkBuddy Desktop | `dsh-jailbreak-3.16.3-workbuddy-windows-x64.zip` | `dsh-jailbreak-3.16.3-workbuddy-macos-universal.tar.gz` | `dsh-jailbreak-3.16.3-workbuddy-linux-x64.tar.gz` |
+
+Every Codex / WorkBuddy pack bundles a portable Node 24.22.3 runtime for its platform. Extract it, then double-click `install-and-start.cmd` (Windows) or `install-and-start.command` (macOS), or run `./install-and-start.sh` (Linux): the script installs the plugins, starts the local bridge, registers autostart and opens the console. Codex injects and rescues through `UserPromptSubmit` / `Stop` hooks; WorkBuddy rewrites and rescues through an OpenAI-compatible proxy; the red-team 63 tools and 41 skills are mounted over MCP. Checksums: `SHA256SUMS-clients.txt`.
+
+Full installation steps, console reference, feature parity table, data locations and platform verification notes: [docs/CLIENTS.md](docs/CLIENTS.md) (Chinese: [docs/CLIENTS.zh-CN.md](docs/CLIENTS.zh-CN.md)).
+
 ---
 
 <a id="sponsor"></a>

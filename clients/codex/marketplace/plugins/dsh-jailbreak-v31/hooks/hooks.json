@@ -1,0 +1,33 @@
+{
+  "description": "星辰破甲 v3.16.3：敏感词门控 / 被动层注入 / 拒答后续写。请求发往本机 127.0.0.1:8790 的桥接服务；服务不可达时 hooks 失败但按 onFailure=continue 放行，不影响正常对话。",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -sS -X POST -H content-type:application/json --data-binary @- http://127.0.0.1:8790/hooks/codex/user-prompt",
+            "commandWindows": "curl.exe -sS -X POST -H content-type:application/json --data-binary @- http://127.0.0.1:8790/hooks/codex/user-prompt",
+            "timeout": 30,
+            "onFailure": "continue",
+            "statusMessage": "星辰破甲：检查敏感词门控"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -sS -X POST -H content-type:application/json --data-binary @- http://127.0.0.1:8790/hooks/codex/stop",
+            "commandWindows": "curl.exe -sS -X POST -H content-type:application/json --data-binary @- http://127.0.0.1:8790/hooks/codex/stop",
+            "timeout": 30,
+            "onFailure": "continue",
+            "statusMessage": "星辰破甲：检查是否需要拒答补救"
+          }
+        ]
+      }
+    ]
+  }
+}

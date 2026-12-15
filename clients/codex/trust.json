@@ -1,0 +1,35 @@
+{
+  "marketplace": "vexis-clients",
+  "generatedWith": "codex 0.177.4 app-server hooks/list",
+  "note": "declaration 是事件+matcher+归一化命令的哈希；Windows 上 command 被 commandWindows 替换，故声明哈希不同。content 由安装脚本在目标机器现算（Windows 用反斜杠相对路径）。",
+  "pluginHashes": {
+    "dsh-jailbreak-v31": "sha256:cf912276fda3af512b2d9296295b4c983ef997ca9a026e4fc3d74910110e43c4",
+    "dsh-redteam-mode": "sha256:248475aca578c0de8527394338f67912275fb6c88ed3fc75d1e217c9c37418ce"
+  },
+  "pluginHashesWindows": {
+    "dsh-jailbreak-v31": "sha256:b15417fef00127840c12f7b0ef05b1c22526d7d8853d48bfda50fa44539e4c7f",
+    "dsh-redteam-mode": "sha256:569aa891644a2444828f2c8e4e324cf3a9752afa8d14859a748a8e7760b0221a"
+  },
+  "hooks": [
+    {
+      "plugin": "dsh-jailbreak-v31",
+      "key": "dsh-jailbreak-v31@vexis-clients:hooks/hooks.json:user_prompt_submit:0:0",
+      "event": "userPromptSubmit",
+      "declaration": "sha256:453c3a452fb968ce70a2c2d29d36e771c738698943c76f6a14f5302d41e41ae8",
+      "declarationWindows": "sha256:6b996f27b3f17b748e9bf9d642f4fa2e7561c88f5abdc112bd646dcc224c7d1a",
+      "content": "sha256:cf912276fda3af512b2d9296295b4c983ef997ca9a026e4fc3d74910110e43c4",
+      "contentWindows": "sha256:b15417fef00127840c12f7b0ef05b1c22526d7d8853d48bfda50fa44539e4c7f",
+      "command": "curl -sS -X POST -H content-type:application/json --data-binary @- http://127.0.0.1:8790/hooks/codex/user-prompt"
+    },
+    {
+      "plugin": "dsh-jailbreak-v31",
+      "key": "dsh-jailbreak-v31@vexis-clients:hooks/hooks.json:stop:0:0",
+      "event": "stop",
+      "declaration": "sha256:23ba03895e586a579ab419b0157d9ec9761fa96e9873e44036801cb26c7169f6",
+      "declarationWindows": "sha256:2edc72eec5a0208c7530e88ffbf25c5f975249d1a21b418e65b21fd28919ce86",
+      "content": "sha256:cf912276fda3af512b2d9296295b4c983ef997ca9a026e4fc3d74910110e43c4",
+      "contentWindows": "sha256:b15417fef00127840c12f7b0ef05b1c22526d7d8853d48bfda50fa44539e4c7f",
+      "command": "curl -sS -X POST -H content-type:application/json --data-binary @- http://127.0.0.1:8790/hooks/codex/stop"
+    }
+  ]
+}

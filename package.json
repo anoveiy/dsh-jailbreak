@@ -14,7 +14,12 @@
     "build:desktop-plugins": "node scripts/build-desktop-plugin-packs.mjs",
     "test": "node --test packages/dsh-jailbreak-v31/test/*.test.mjs",
     "verify": "node scripts/verify.mjs",
-    "build:runtime": "node scripts/build-runtime.mjs --all"
+    "build:runtime": "node scripts/build-runtime.mjs --all",
+    "build:clients": "node scripts/build-client-packs.mjs",
+    "test:clients": "node scripts/test-clients.mjs && node scripts/test-client-installers.mjs",
+    "verify:clients": "node scripts/verify-client-packs.mjs",
+    "prepare:clients": "node scripts/prepare-client-plugins.mjs",
+    "trust:codex": "node scripts/compute-codex-trust.mjs"
   },
   "engines": {
     "node": ">=18"

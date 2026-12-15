@@ -1,0 +1,21 @@
+{
+  "name": "dsh-redteam-mode",
+  "version": "0.16.1",
+  "description": "DSH 红队模式 Codex 客户端插件：挂载 63 个 redteam_* MCP 工具、41 个红队技能，复用同一份 SQLite 资产库与 DSH 版工具实现。",
+  "keywords": ["redteam", "security", "pentest", "dsh", "vexis", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "红队模式 v0.16.1",
+    "shortDescription": "63 个红队工具 · 41 个技能 · 本地资产库",
+    "longDescription": "把 DSH 红队模式原样搬到 Codex：通过本机 MCP 暴露全部 redteam_* 工具（资产测绘、漏洞、凭证、横向、得分、报告、POC 知识库），并附带全部随包技能。数据落在本机 ~/.dsh-jailbreak-clients/redteam。",
+    "developerName": "vexisrwa-a11y",
+    "category": "Security",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": [
+      "打开红队模式，先做一次环境 preflight",
+      "查看当前红队资产库和靶标"
+    ],
+    "websiteURL": "https://github.com/vexisrwa-a11y/dsh-jailbreak"
+  }
+}

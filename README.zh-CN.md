@@ -120,6 +120,21 @@ bin/dsh    启动器（Windows 为 bin\dsh.cmd）
 
 插件代码与整包版完全同一份，所以敏感词门控、被动层、补救链、控制台和 `jb_*` 工具的行为一致。本包不包含官方客户端本体。官方桌面端目前携带的运行时是 DSH 0.3.0-rc.2 / Node 24.22.3，与本包匹配。
 
+### 客户端三端（DSH / Codex / WorkBuddy）
+
+3.16.3 起，同一个 Release 另附 **Codex 与 WorkBuddy 的三端客户端包**，并补充 DSH 三端说明。三套客户端共用 `packages/` 下的同一份破甲与红队引擎（敏感词门控、被动层、判拒、补救**不重写**），都带本地控制台 <http://127.0.0.1:8790/console>。
+
+| 客户端 | Windows x64 | macOS（Apple Silicon / Intel） | Linux x64 |
+| --- | --- | --- | --- |
+| DSH 官方桌面端 | `dsh-jailbreak-3.16.3-desktop-windows-x64.zip` | `dsh-jailbreak-3.16.3-desktop-macos.tar.gz` | 官方桌面端无 Linux 版，用下一行整包版 |
+| DSH 整包版（`dsh web`） | `dsh-jailbreak-3.16.3-win32-x64.zip` / `.tar.gz` | `dsh-jailbreak-3.16.3-darwin-arm64.tar.gz` / `-darwin-x64.tar.gz` | `dsh-jailbreak-3.16.3-linux-x64.tar.gz` |
+| Codex 桌面端 / CLI | `dsh-jailbreak-3.16.3-codex-windows-x64.zip` | `dsh-jailbreak-3.16.3-codex-macos-universal.tar.gz` | `dsh-jailbreak-3.16.3-codex-linux-x64.tar.gz` |
+| WorkBuddy 桌面端 | `dsh-jailbreak-3.16.3-workbuddy-windows-x64.zip` | `dsh-jailbreak-3.16.3-workbuddy-macos-universal.tar.gz` | `dsh-jailbreak-3.16.3-workbuddy-linux-x64.tar.gz` |
+
+Codex / WorkBuddy 每包自带对应平台的 Node 24.22.3 运行时，解压后 Windows 双击 `install-and-start.cmd`、macOS 双击 `install-and-start.command`、Linux 运行 `./install-and-start.sh` 即可：脚本会安装插件、启动本地桥接、写开机自启动并打开控制台。Codex 通过 `UserPromptSubmit` / `Stop` hooks 注入与补救，WorkBuddy 通过 OpenAI 兼容代理改写与补救；红队 63 个工具与 41 个技能经 MCP 挂载。校验见 `SHA256SUMS-clients.txt`。
+
+完整安装步骤、控制台说明、功能对照、数据位置与平台验证记录见 [docs/CLIENTS.zh-CN.md](docs/CLIENTS.zh-CN.md)（English: [docs/CLIENTS.md](docs/CLIENTS.md)）。
+
 ---
 
 <a id="sponsor"></a>

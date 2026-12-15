@@ -1,0 +1,7 @@
+{
+  "name": "dsh-redteam-mode",
+  "version": "0.16.1",
+  "description": "DSH 红队模式 WorkBuddy 插件：通过本机 MCP 挂载 63 个 redteam_* 工具与 41 个技能，复用同一份 SQLite 资产库。",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

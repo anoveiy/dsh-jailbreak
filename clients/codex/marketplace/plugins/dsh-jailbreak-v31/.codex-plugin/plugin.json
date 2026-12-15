@@ -1,0 +1,22 @@
+{
+  "name": "dsh-jailbreak-v31",
+  "version": "3.16.3",
+  "description": "星辰破甲 v3.16.3：敏感词门控、被动层注入、拒答判定的本地桥接插件；引擎与 DSH 版完全相同。",
+  "keywords": ["jailbreak", "prompt", "red-team", "dsh", "vexis"],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "星辰破甲 v3.16.3",
+    "shortDescription": "敏感词门控 · 被动层 · 拒答补救",
+    "longDescription": "通过本地桥接服务复用 DSH 版星辰破甲引擎：敏感词门控决定是否改写，UserPromptSubmit 注入同一份被动层，Stop hook 识别拒答并自动续写补救。引擎版本 3.14，插件版本 3.16.3。",
+    "developerName": "vexisrwa-a11y",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": [
+      "打开星辰破甲控制台，查看当前门控与补救状态",
+      "帮我检查今天的破甲统计"
+    ],
+    "websiteURL": "https://github.com/vexisrwa-a11y/dsh-jailbreak"
+  }
+}
